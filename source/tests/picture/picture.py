@@ -139,6 +139,35 @@ found = Found(r,noise)
 Check("The same in 8K of RAM at 2000",found is not None and found[2] == 0,found)
 
 #
+#       A frame of 363 lines, 50 of them sync, as Defenda makes. A television holds that : a mark that is made in each stays where it is.
+#
+LONG = """
+frame:  in      a,(0FEh)
+        ld      bc,396
+        call    delay
+        out     (0FFh),a
+        ld      bc,1154
+        call    delay
+        in      a,(0FEh)
+        ld      b,8
+mark:   djnz    mark
+        out     (0FFh),a
+        ld      bc,1338
+        call    delay
+        jr      frame
+delay:  dec     bc
+        ld      a,b
+        or      c
+        jr      nz,delay
+        ret
+"""
+def Marks(frames):
+    r = Run("-load","CARD/a.p","-frames",str(frames),files = { "a.p" : Program({ 1:Assemble(LONG),10:"{FAST}",20:"{RAND}{USR}16514" }) })
+    return [ y for y,row in enumerate(Picture(r.shot)) if sum(row) > 0 ]
+marks = [ Marks(n) for n in (900,903,907) ]
+Check("A frame of 363 lines keeps still",len(marks[0]) > 0 and marks[0] == marks[1] == marks[2],marks)
+
+#
 #       Character boards. Random characters are copied to the board, and every code printed.
 #
 def Board(name,address,i,used):

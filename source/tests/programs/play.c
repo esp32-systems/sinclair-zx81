@@ -9,7 +9,7 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      play <directory> <file in it> <pictures> [-ram <n>] [-chars <n>] [-top <page>] [-seed <n>] [-frames <n>] [-keys <keys>] [-first <text>] [-plain 1]
+//      play <directory> <file in it> <pictures> [-ram <n>] [-chars <n>] [-top <page>] [-seed <n>] [-frames <n>] [-keys <keys>] [-first <text>] [-plain 1] [-late 1]
 //
 //      The machine's own parts are linked in, without a window or any time, so it goes as fast as it can, and does the same thing each
 //      time for the same seed, which is made from the file's name. play.py runs this for a whole directory of programs.
@@ -30,7 +30,8 @@
 //
 //      -top raises RAMTOP to that page before LOAD, for programs that need more than 16K. -keys are the only ones to press. -first is
 //      typed before any others, with \n for NEWLINE and ~ to wait a second. With -plain nothing is
-//      compared, so it is quicker.
+//      compared, so it is quicker. -late keeps the pictures of the last
+//      proof, not the first, for a game whose menu looked like play.
 //
 
 #define _GNU_SOURCE
@@ -186,6 +187,7 @@ static uint32_t _Hash(const void *data,int size) {
 
 static int weights[128];                                                            // How likely each is
 static bool isPlain = false;                                                        // -plain : nothing is compared
+static bool isLate = false;                                                         // -late : keep the last that was as good, not the first
 static const char *only = NULL;                                                     // -keys
 static char pressed[128];                                                           // Those that were found, and did something
 
@@ -367,7 +369,7 @@ static void _Check(void) {
         for (int i = 1;i < count;i++) if (counts[i][LOOKS - 1] > 0) { if (first == 0) first = i;second = i; }
     }
     if (score >= 2) finds++;
-    if (score > best || (bestAt == 0 && first != 0)) {
+    if (score > best || (isLate && score == 3) || (bestAt == 0 && first != 0)) {
         best = score;bestAt = frames;
         memcpy(kept[3],tries->shots[0][LOOKS - 1],PICTURE);
         memcpy(kept[4],tries->shots[first][LOOKS - 1],PICTURE);
@@ -523,6 +525,7 @@ int main(int argc,char *argv[]) {
         if (strcmp(o,"-keys") == 0) only = v;
         if (strcmp(o,"-first") == 0) first = v;
         if (strcmp(o,"-plain") == 0) isPlain = atoi(v) != 0;
+        if (strcmp(o,"-late") == 0) isLate = atoi(v) != 0;
     }
     tries = mmap(NULL,sizeof(TRIES),PROT_READ | PROT_WRITE,MAP_SHARED | MAP_ANONYMOUS,-1,0);
     if (!MODLoad(NULL) || !ZXInitialise() || !AUDInitialise(48000)) return 2;

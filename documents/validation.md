@@ -4,7 +4,7 @@ On 29th December 2026, on the PC, and on the board. Pictures were looked at.
 
 ## The tests
 
-`development/tests.md` says how to run them. All pass : 30 of tapes, 36 of the machine, and 17 of the picture.
+`development/tests.md` says how to run them. All pass : 30 of tapes, 36 of the machine, and 18 of the picture.
 
 | | |
 | --- | --- |

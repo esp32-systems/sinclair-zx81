@@ -48,8 +48,8 @@
 #define NEAR            (8)                                                         // Syncs this near to a line apart are a line apart
 #define FRAME_SYNC      (2 * ZX_LINE)                                               // The shortest that sends it back to the top,
 #define SCREEN_LINES    (200)                                                       // after this many lines
-#define MOST_50HZ       (340)                                                       // It goes back without any
-#define MOST_60HZ       (290)
+#define MOST_50HZ       (380)                                                       // It goes back without any
+#define MOST_60HZ       (320)
 
 typedef struct {
     uint8_t line;

@@ -16,7 +16,8 @@
 #       own in <results> as it comes, and one that is there isn't done again. So it can be stopped, and carry on. There are no programs
 #       in here, and no pictures of any : it is for those that somebody has.
 #
-#       -list has a file on each line, and perhaps options for play after a tab : only those are played. -checked uses the build that
+#       -list has a file on each line, and perhaps options for play after a tab : only those are played. Two of the options are play.py's : "-fast 1"
+#       has it loaded in FAST, and "-goto 45" starts it there. -checked uses the build that
 #       looks for faults in the emulator's use of memory. -sheets only draws : three pictures of each program, which are soon after it
 #       started, a moment of play with nothing held, and the same moment with a key held. What the key changed is red.
 #
@@ -48,12 +49,20 @@ def Play(root,name,result,options):                                             
         file = os.path.basename(name)
         wanted = os.listdir(os.path.dirname(source)) if "[Multipart]" in name else [ file ]     # It may want the others
         for other in wanted: shutil.copy(os.path.join(os.path.dirname(source),other),card)
+        options,own = list(options),{}
+        for o in ("-fast","-goto"):
+            if o in options: i = options.index(o);own[o] = options[i + 1];del options[i:i + 2]
+        if "-fast" in own:                                                          # As if it had been saved in FAST
+            with open(os.path.join(card,file),"r+b") as f: f.seek(0x403B - 0x4009);f.write(b"\0")
+        if "-goto" in own:
+            old,file = file,"X [GOTO {0}].p".format(own["-goto"])
+            os.rename(os.path.join(card,old),os.path.join(card,file))
         command = [ os.path.join(BUILD,"play-checked" if isChecked else "play"),card,file,result + ".pic" ] + options
         try:
             r = subprocess.run(command,capture_output = True,timeout = TIMEOUT * (8 if isChecked else 1),env = dict(os.environ,PLAY_NAME = name))
             out,error,code = r.stdout.decode("latin-1"),r.stderr.decode("latin-1"),r.returncode
         except subprocess.TimeoutExpired: out,error,code = "","took too long",-1
-    d = { "options":" ".join(options),"screen":[] }
+    d = { "options":" ".join(options + [ x for o in own.items() for x in o ]),"screen":[] }
     for line in out.split("\n"):
         if line.startswith("|"): d["screen"].append(line[1:])
         elif "\t" in line: key,value = line.split("\t",1);d[key] = value.replace("\t"," ").strip()
