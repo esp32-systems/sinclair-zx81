@@ -1,6 +1,6 @@
 # What it was checked with
 
-On 29th December 2026, on the PC, and for part of an evening on the board. Pictures were looked at.
+On 29th December 2026, on the PC, and on the board. Pictures were looked at.
 
 ## The tests
 
@@ -21,18 +21,20 @@ On 29th December 2026, on the PC, and for part of an evening on the board. Pictu
 
 ## On the board
 
-The Olimex ESP32-P4-PC, with its display at 60Hz. It was needed for something else before all of it was done.
+The Olimex ESP32-P4-PC, with its display at 60Hz, and at 50Hz to see how fast it goes there.
 
 | | |
 | --- | --- |
-| Starting | It says which ROM is missing, and starts by itself when it is there. A program begins about 1 second after it is chosen |
-| Speed | 50.6 frames a second, all drawn and none late. The sound never ran out. A third of core 0. The longest frame was 6.9ms, in high resolution, and there are 20 |
+| Starting | It says which ROM is missing, and starts by itself when it comes. A program begins about 1 second after it is chosen |
+| Speed | 50.6 frames a second at 60Hz and 50.0 at 50Hz, all drawn and none late. The sound never ran out. The longest frame was 6.9ms, in high resolution, and there are 20 |
+| Core 0 | 19% in BASIC with sound, and 33 to 36% in high resolution and with a character board |
 | `PRINT 6*7` | 42, typed through the cable |
-| BM3 in SLOW | 65.82 seconds by a clock outside, with the time that the cable takes |
-| Tapes | A program loaded fast and with its real waves, with the stripes. `SAVE` wrote a file, which loaded after a reset |
-| WRX, ZonX, printer | The rings are right, the A is about 439Hz, and the paper is the same as the PC's |
-| Menu | The files that can't be used are grey and last. The settings were there after the board was reset. A quick tap of Scroll Lock works both ways |
-| Programs | The title screens of Rocket Man, Booster, Rock Crush, Mandelbrot Sets and Hi-Res Invaders are right. **No game was played there** |
+| BM3 in SLOW | 65.82 seconds, by the machine's own count |
+| `fast.p` | Blank, and then it says READY |
+| Tapes | A program loaded fast, and with its real waves and the stripes. `SAVE "TEST"` wrote TEST.p, and `LOAD "TEST"` ran it after a reset |
+| WRX, ZonX, printer | The rings are right, the A is a steady 439 to 440Hz, and the paper is the same as the PC's |
+| Menu | The files that can't be used are grey and last. The settings were there after the board was reset. One tap of Scroll Lock works each way |
+| Games | Rocket Man, Booster, Rock Crush and Mandelbrot Sets get to their titles, and Hi-Res Invaders to its title and points. **Frogger, with CHR$128, was played** : it moved, and frogs were lost. It takes about 20 seconds to show anything |
 
 ## Time
 
@@ -76,7 +78,7 @@ One in seven of the games, one in fourteen of the applications, and 42 more chos
 
 ## Not checked
 
-- **On the board** : a game in play, a USB keyboard's or gamepad's every key, CHR$128, turbo, 48K, the television at 60Hz, a display at 50Hz, the buzz, and F7, Ctrl-F12, Ctrl-Escape and Shift-Pause.
+- **On the board** : a gamepad, the buzz, the television at 60Hz, 48K, turbo, each key of a USB keyboard, and F7, Ctrl-F12, Ctrl-Escape and Shift-Pause.
 - A real ZX81, by anybody here.
 - Loaders of a program's own, as there are no tapes with one here.
 - How it sounds. The ZonX's pitch was measured, and nobody listened to it or to the buzz. No program for the ZonX was tried.

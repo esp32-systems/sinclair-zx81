@@ -2,7 +2,7 @@
 
 Outstanding work only. A thing is taken out when it is done.
 
-- **On the board** : what `validation.md` says wasn't tried there, a game in play first.
+- **On the board** : what `validation.md` says wasn't tried there : a gamepad, the buzz, the television at 60Hz, 48K and turbo.
 - A loader of a program's own, from a real tape. No such tape is here : all the programs are `.p` files.
 - Where a program's own high resolution picture is across the screen, on a real ZX81.
 - The workflow for GitHub, and `flash.py`, have never been run for this one.
