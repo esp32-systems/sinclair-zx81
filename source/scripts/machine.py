@@ -40,6 +40,7 @@ def ResetCommand(link,storage,words,args):
         elif word in RAM_NAMES: ram = RAM_NAMES.index(word)
         else: raise ControlError("reset [" + " | ".join(ROM_NAMES) + "] [" + " | ".join(RAM_NAMES) + "]")
     if words: link.Command("RESET",rom,ram)
+    else: link.Command("RESET")
 
 @Command("resetkey","press the reset button","input")
 def ResetkeyCommand(link,storage,words,args):

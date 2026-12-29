@@ -61,7 +61,7 @@ def Held(*keys):                                                                
 class Machine:                                                                      # One that runs that program
     count = 0
     def __init__(self,card,*args):
-        n = port + Machine.count % 5
+        n = self.port = port + Machine.count % 5
         Machine.count += 1
         self.process = subprocess.Popen([ EMULATOR,"-storage",card,"-headless","-speed","0","-control",str(n) ] + list(args),
                                         stdout = subprocess.DEVNULL,stderr = subprocess.DEVNULL,env = ENVIRONMENT)
@@ -232,5 +232,17 @@ with tempfile.TemporaryDirectory() as card:
         took = Until(m.link,"42 ")
         time.sleep(0.5)
         Check("A reset {0} seconds after a start, and then PRINT 6*7".format(wait),took is not None and Screen(m.link).startswith("42 ") and "0/0" in Screen(m.link),Screen(m.link).split())
+    m.link.Command("TYPE",control.Hex(b"10p42\\n"));Until(m.link,"PRINT 42")
+    before = Screen(m.link)
+    m.link.Close()
+    for words in ([ "reset" ],[ "reset","16k" ]):                                   # Both ways of saying it, by control.py itself
+        subprocess.run([ sys.executable,control.__file__,"--port","tcp:localhost:{0}".format(m.port) ] + words,check = True)
+        time.sleep(0.3)
+        m.link = control.Link("tcp:localhost:{0}".format(m.port))
+        after = Screen(m.link)
+        Check("control.py " + " ".join(words),"PRINT 42" in before and "PRINT 42" not in after,after)
+        m.link.Command("TYPE",control.Hex(b"10p42\\n"));Until(m.link,"PRINT 42")
+        before = Screen(m.link)
+        m.link.Close()
     m.Close()
 program.Finish()
