@@ -1,0 +1,25 @@
+Options :
+  -load <file>     a tape (.p .p81 .81 .tzx .wav .csw) from the PC, or a .zip with one in it, and start it
+  -tape <path>     a tape on the storage
+  -rom <name>      3rd, 2nd or 1st (the editions of BASIC), h4th or tree4th
+  -ram <size>      1K, 2K, 16K, 32K or 48K
+  -chars <name>    none, "8K RAM", chr$128 or qs : a board for characters
+  -60hz            for a television with 60 pictures a second
+  -inverse         white on black
+  -joystick <keys> none, cursor, qaop, or five keys : left, right, up, down and fire. _ is SPACE, ^ is NEWLINE
+  -stereo <name>   the ZonX's : mono, abc or acb
+  -buzz            hear the television's speaker
+  -real            tapes take as long as they did
+  -turbo           programs as fast as they will go
+  -speed <n>       run at n times the speed, 1-16 ; 0 is flat out
+  -frames <n>      run for n frames, then close
+  -screenshot <f>  save the display (a PPM file) when it closes
+  -dump <f>        save the 64K of memory when it closes
+  -text <f>        save the characters on the screen when it closes
+  -samples <f>     save the sound : 16 bit samples, two channels, 48000Hz
+  -type <text>     press these keys once it is ready : \n is NEWLINE, \u \d \l \r the arrows, \f FUNCTION, \g GRAPHICS,
+                   \b BREAK, \p waits a second. At the start of a line p is PRINT, j is LOAD, r is RUN and so on
+  -typeat <n>      type it at this frame, not when it seems ready
+  -debug           start in the debugger
+
+Print Screen is the menu, and Scroll Lock the debugger. Ctrl-Escape restarts it. Ctrl-F12 is turbo.

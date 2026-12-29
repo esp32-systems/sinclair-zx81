@@ -1,0 +1,17 @@
+# Sinclair ZX81
+
+An emulator for the Olimex ESP32-P4-PC board and the PC. The Z80 makes the picture, as it did in the real one, so FAST and SLOW and high resolution programs work. It has from 1K to 48K of memory, and loads and saves tapes.
+
+| | |
+| --- | --- |
+| [Installing it](documents/install.md) | On the board, Linux or Windows |
+| [Using it](documents/usage.md) | The keys, the menu, and building it |
+| [ROMs](documents/roms.md) | You need one : none is included |
+| [Enhancements](documents/enhancements.md) | What a real one didn't have |
+| [Limits](documents/limits.md) | What it doesn't do |
+| [What it was checked with](documents/validation.md) | |
+| [To do](documents/todo.md) | |
+
+`documents/components` describes the parts, and `documents/development` how it is worked on.
+
+By Paul Robson and claude.ai. The licence is MIT : see [LICENSE](LICENSE), and [NOTICE](NOTICE) for the parts by others.
