@@ -619,6 +619,7 @@ void TAPFrame(int length) {
 }
 
 static bool _IsEnded(void) { return (ZXGetFastLoad() && count > 0) ? program >= count : t.stage == AT_BLOCK && (t.next >= size || isHalted); }
+bool TAPHasBegun(void) { return program > 0 || position > 0 || moved > 0; }
 bool TAPIsMoving(void) { return savedBits > 0 || (isMoving && !_IsEnded()); }
 
 // *******************************************************************************************

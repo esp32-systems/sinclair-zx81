@@ -25,6 +25,7 @@
 
 static int wanted = 1;
 static bool isFastLoad = true;
+static bool isHurrying = false;                                                     // A program is being started
 static bool paused = false,drawNext = false;
 static uint32_t framesLeft = 0;                                                     // Paused, but run these first
 static uint64_t startTime = 0;                                                      // The next is due at the start,
@@ -67,7 +68,8 @@ int ZXGetSpeed(void) { return wanted; }
 void ZXSetFastLoad(bool on) { isFastLoad = on; }
 bool ZXGetFastLoad(void) { return isFastLoad; }
 static bool _IsLoading(void) { return TAPIsMoving(); }
-bool ZXIsFlatOut(void) { return wanted == 0 || (isFastLoad && _IsLoading()); }
+void ZXSetHurry(bool on) { isHurrying = on; }
+bool ZXIsFlatOut(void) { return wanted == 0 || (isFastLoad && (isHurrying || _IsLoading())); }
 
 void ZXPause(bool on) { paused = on;framesLeft = 0;_StartAgain(); }
 bool ZXIsPaused(void) { return paused; }

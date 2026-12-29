@@ -203,4 +203,34 @@ with tempfile.TemporaryDirectory() as card:
     Tap(ESCAPE,modifiers = 1);time.sleep(0.05)
     Check("A quick tap of Ctrl-Escape restarts it",PC() < 0x4000,hex(PC()))
     m.Close()
+
+#
+#       Starting a program at the real speed, as on the board : BASIC, LOAD and the tape go by flat out. And a reset forgets all that
+#       was still to be typed.
+#
+def Screen(link): return bytes.fromhex(link.Command("SCREEN")).decode("latin-1")
+def Until(link,text,most = 10):                                                     # How long it is until that is on the screen
+    start = time.time()
+    while text not in Screen(link):
+        if time.time() - start > most: return None
+        time.sleep(0.01)
+    return time.time() - start
+with tempfile.TemporaryDirectory() as card:
+    with open(card + "/hello.p","wb") as f: f.write(Program({ 10:"{PRINT}\"HELLO\"" }))
+    with open(card + "/told.p","wb") as f: f.write(Program({ 10:"{PRINT}\"TOLD\"" },runs = False))
+    m = Machine(card)
+    m.link.Command("RESET");m.link.Command("RESUME");m.link.Command("SPEED","1")
+    for name,text in (("hello.p","HELLO"),("told.p","TOLD")):
+        m.link.Command("START",control.Name("/" + name))
+        took = Until(m.link,text)
+        Check("Starting " + name + " takes less than 1.5 seconds",took is not None and took < 1.5,took)
+    for wait in (0,0.05,0.1,0.15,0.2,0.3):
+        m.link.Command("START",control.Name("/told.p"))
+        time.sleep(wait)
+        m.link.Command("RESET")
+        m.link.Command("TYPE",control.Hex(b"p6*7\n"))
+        took = Until(m.link,"42 ")
+        time.sleep(0.5)
+        Check("A reset {0} seconds after a start, and then PRINT 6*7".format(wait),took is not None and Screen(m.link).startswith("42 ") and "0/0" in Screen(m.link),Screen(m.link).split())
+    m.Close()
 program.Finish()

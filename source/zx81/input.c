@@ -26,13 +26,16 @@
 
 #define CTRL            (0x11)                                                      // Either
 #define TAPE_FRAMES     (50)
-#define READY_FRAMES    (20)                                                        // In SLOW, and then BASIC is waiting
-#define MOST_FRAMES     (400)                                                       // It is ready by now, whatever it is
+#define READY_FRAMES    (5)                                                         // BASIC has been waiting for a key for this many, so it has started
+#define MOST_FRAMES     (400)                                                       // It is ready by now, whatever it is. (The Forths' waiting can't be seen.)
 #define PAUSE_CODE      ('\x01')                                                    // In what is typed
 
 static volatile bool resetWanted = false,turboWanted = false;
 static char *toType = NULL;                                                         // What is left of it
 static int frames = 0,shown = 0,typeAt = -1,wait = 0;
+static bool isReady = false;                                                        // It has started, so it can be typed to
+static int startLines = 0;                                                          // Still to be typed, of those that start a program
+static bool isStarting = false;                                                     // One is being started, flat out
 
 static void _KeyChanged(uint8_t code,uint8_t modifiers,bool isDown) {               // (This is in the keyboard's task.)
     if (!isDown) { KEYChanged(code,false);return; }
@@ -72,7 +75,8 @@ void INPTypeWhenReady(const char *text) {
 
 void INPRestart(void) {
     free(toType);toType = NULL;
-    frames = shown = wait = 0;
+    frames = shown = wait = 0;isReady = isStarting = false;startLines = 0;
+    KEYStopTyping();
     ZXReset();
     KEYIgnoreDown();
 }
@@ -80,7 +84,7 @@ void INPRestart(void) {
 /**
  * @brief      LOAD "", which is on J. A program that doesn't start by itself is told to GOTO 1, which
  *             is on G. RUN would lose its variables, and some were saved with what they need in those. It is given more memory if
- *             it needs it, and never less.
+ *             it needs it, and never less. With fast tapes it all goes by flat out, until the program has it.
  */
 void INPStartTape(void) {
     const int end = TAPMemory();
@@ -95,6 +99,7 @@ void INPStartTape(void) {
     INPRestart();
     TAPRewind();
     INPTypeWhenReady(TAPNeedsRun() ? "j\"\"\\ng1\\n" : "j\"\"\\n");
+    startLines = TAPNeedsRun() ? 2 : 1;isStarting = true;
 }
 
 /**
@@ -130,7 +135,7 @@ static void _Type(void) {
     char *end = toType;
     if (*end == PAUSE_CODE) { memmove(toType,toType + 1,strlen(toType));wait = 50;return; }
     while (*end != '\0' && *end != PAUSE_CODE && *end != '\n') end++;
-    if (*end == '\n') { end++;wait = TAPE_FRAMES; }          // (LOAD doesn't listen at once.)
+    if (*end == '\n') { end++;wait = TAPE_FRAMES;if (startLines > 0) startLines--; } // (LOAD doesn't listen at once.)
     const char was = *end;
     *end = '\0';
     KEYType(toType);
@@ -139,15 +144,21 @@ static void _Type(void) {
     if (was == '\0') { free(toType);toType = NULL; }
 }
 
+bool INPIsTyping(void) { return toType != NULL || KEYIsTyping(); }
+
 void INPFrame(void) {
-    shown = (zx.isNMI && !TAPIsMoving()) ? shown + 1 : 0;frames++;
-    if (typeAt >= 0 ? frames < typeAt : shown < READY_FRAMES && frames < MOST_FRAMES) return;
+    frames++;
+    shown = KEYIsWanted() ? shown + 1 : 0;
+    if (typeAt >= 0 ? frames >= typeAt : shown >= READY_FRAMES || frames >= MOST_FRAMES) isReady = true;
+    if (!isReady) return;
     if (KEYIsTyping() || TAPIsMoving()) return;
+    if (isStarting && startLines == 0 && (TAPHasBegun() || wait == 0)) isStarting = false;
     if (wait > 0) { wait--;return; }
     if (toType != NULL) _Type();
 }
 
 void INPUpdate(void) {
+    ZXSetHurry(isStarting);
     if (turboWanted) { turboWanted = false;ZXSetTurbo(!ZXGetTurbo()); }
     if (resetWanted) { resetWanted = false;INPRestart(); }
 }

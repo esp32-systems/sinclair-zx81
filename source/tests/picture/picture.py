@@ -70,12 +70,13 @@ class Timed:                                                                    
     def __init__(self,program,*options):
         self.card = tempfile.TemporaryDirectory()
         with open(self.card.name + "/a.p","wb") as f: f.write(program)
-        self.process = subprocess.Popen([ EMULATOR,"-storage",self.card.name,"-headless","-speed","1","-control",str(port),"-load",self.card.name + "/a.p" ]
+        self.process = subprocess.Popen([ EMULATOR,"-storage",self.card.name,"-headless","-speed","1","-control",str(port) ]
                                         + list(options),stdout = subprocess.DEVNULL,stderr = subprocess.DEVNULL,env = ENVIRONMENT)
         for i in range(50):
             try: self.link = control.Link("tcp:localhost:{0}".format(port));break
             except control.ControlError: time.sleep(0.1)
         self.link.Command("PAUSE");self.link.Command("SPEED","0")
+        self.link.Command("START",control.Name("/a.p"))                             # Now, so that none of it is missed
     def Frames(self,n):
         self.link.Command("RUN","{0:X}".format(n))
         while int(self.link.Command("STATUS").split()[1],16): time.sleep(0.0005)

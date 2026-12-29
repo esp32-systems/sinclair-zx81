@@ -25,6 +25,7 @@ PLAYERS = {}
 START_WORD = "START"
 START_DIRECTORY = "sinclair-zx81"
 FRAME_RATE = 50
+TYPING = None                                                                   # It says
 REGISTERS = [ "AF","BC","DE","HL","IX","IY","SP","PC","AF'","BC'","DE'","HL'","I","R","IM","IFF" ]
 FLAGS = ("AF","SZ5H3PNC")
 DRIVES = { "tape":"0" }

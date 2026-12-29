@@ -150,6 +150,15 @@ void KEYType(const char *text) {
 }
 
 bool KEYIsTyping(void) { return typeStart != typeLength; }
+bool KEYIsWanted(void) { return _IsWaiting(); }
+
+/**
+ * @brief      Forget what is still to be typed, and let go of the key that is down.
+ */
+void KEYStopTyping(void) {
+    if (typeStart != typeLength && typeFrame > 0) _TypeKey(typing[typeStart],false);
+    typeStart = typeLength = typeFrame = typeWait = 0;
+}
 
 void KEYUpdate(void) {
     if (typeStart == typeLength) return;

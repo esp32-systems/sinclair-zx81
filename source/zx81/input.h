@@ -21,4 +21,5 @@ void INPTypeWhenReady(const char *text);                                        
 bool INPStart(const char *name,const uint8_t *data,int size);                       // Start this tape
 bool INPStartFile(const char *name);                                                // The same, on the storage
 void INPStartTape(void);                                                            // Restart, and load the tape that is in
+bool INPIsTyping(void);
 void INPTypeAt(int frames);                                                         // It isn't ready until this many

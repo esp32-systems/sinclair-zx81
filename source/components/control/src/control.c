@@ -37,7 +37,7 @@
 //      RESET [<ROM> [<RAM>]]       OK <ROM> <RAM> : turn it off and on, perhaps with others. They are in zx81_module.h's order, from 0
 //      REWIND
 //      START <name>                A tape that is on the storage
-//      TYPE <text>                 Type it
+//      TYPE [<text>]               Type it, once the machine has started. OK <0 or 1> : it is still typing
 //      JOYSTICK <bits>             1 up, 2 down, 4 left, 8 right, 16 fire
 //      SCREEN                      OK <text> : a line for each row, as well as it can be read
 //      PORTS                       OK <ROM> <RAM> <NMIs on> <frame's sync> <line's sync> <ULA's line, 0-7> <its 207> <television's line>
@@ -84,6 +84,8 @@
 
 void INPRestart(void);                                                              // (The application's)
 bool INPStartFile(const char *name);
+void INPTypeWhenReady(const char *text);
+bool INPIsTyping(void);
 
 static char *command = NULL;                                                        // The line coming in
 static int commandLength = 0;
@@ -420,10 +422,11 @@ static void _Disk(void) {
 }
 
 static void _Type(void) {
+    if (argumentCount < 2) { _Reply("OK");_AddText(" %X",INPIsTyping());return; }
     int count = _Bytes(1,data,MAX_DATA - 1);
     if (count < 0) { _Error("arguments",0);return; }
     data[count] = '\0';
-    KEYType((char *)data);
+    INPTypeWhenReady((char *)data);
     _Reply("OK");
 }
 

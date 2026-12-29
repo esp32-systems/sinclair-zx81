@@ -84,6 +84,7 @@ void ZXPoke(uint16_t address,uint8_t data);
 bool ZXUpdate(void);                                                                // Run a frame, if it is time for one
 void ZXSetSpeed(int times);                                                         // 0 is flat out
 int ZXGetSpeed(void);
+void ZXSetHurry(bool on);                                                           // A program is being started : flat out, if tapes are fast
 bool ZXIsFlatOut(void);                                                             // It is, or it is loading fast
 void ZXSetFastLoad(bool on);                                                        // Tapes are as fast as they can be
 bool ZXGetFastLoad(void);
@@ -141,6 +142,7 @@ int TAPPercent(void);                                                           
 int TAPPrograms(void);                                                              // How many were found on it
 int TAPMemory(void);                                                                // The address after what its first program needs
 bool TAPNeedsRun(void);                                                             // Its first doesn't start by itself
+bool TAPHasBegun(void);                                                             // Something has used it since it was put in, or rewound
 bool TAPIsMoving(void);                                                             // Something is reading it, or writing
 bool TAPRead(int time);                                                             // The level. (An IN from port FE)
 void TAPWrite(uint8_t data,int time);                                               // An OUT to port FF, which may be SAVE's
@@ -153,6 +155,8 @@ uint8_t KEYRead(uint8_t rows);                                                  
 void KEYUpdate(void);                                                               // Once a frame
 void KEYType(const char *text);
 bool KEYIsTyping(void);
+void KEYStopTyping(void);                                                           // Forget the rest
+bool KEYIsWanted(void);                                                             // BASIC is waiting for a key
 void KEYIgnoreDown(void);                                                           // Until they are let go
 bool KEYIsDown(uint8_t usbCode);
 void KEYAgain(void);                                                                // A joystick has moved
