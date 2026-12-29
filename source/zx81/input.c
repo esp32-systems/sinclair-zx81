@@ -52,17 +52,22 @@ void INPInitialise(void) { KBDSetKeyHandler(_KeyChanged); }
 
 void INPTypeAt(int n) { typeAt = n; }
 
+/**
+ * @brief      Type this, after anything that is still to be typed, such as LOAD.
+ */
 void INPTypeWhenReady(const char *text) {
-    free(toType);
-    toType = strdup(text);
-    char *to = toType;
-    for (const char *p = text;*p != '\0' && toType != NULL;p++) {
+    const int already = (toType != NULL) ? strlen(toType) : 0;
+    char *longer = realloc(toType,already + strlen(text) + 1);
+    if (longer == NULL) return;
+    toType = longer;
+    char *to = toType + already;
+    for (const char *p = text;*p != '\0';p++) {
         if (p[0] == '\\' && p[1] == 'n') { *to++ = '\n';p++; }
         else if (p[0] == '\\' && p[1] != '\0' && strchr("bludrfg",p[1]) != NULL) { *to++ = (p[1] == 'b') ? 27 : (p[1] == 'f') ? 14 : (p[1] == 'g') ? 15 : (p[1] == 'l') ? 8 : (p[1] == 'r') ? 9 : (p[1] == 'u') ? 11 : 12;p++; }
         else if (p[0] == '\\' && p[1] == 'p') { *to++ = PAUSE_CODE;p++; }
         else *to++ = *p;
     }
-    if (toType != NULL) *to = '\0';
+    *to = '\0';
 }
 
 void INPRestart(void) {

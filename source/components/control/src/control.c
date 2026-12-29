@@ -41,7 +41,7 @@
 //      JOYSTICK <bits>             1 up, 2 down, 4 left, 8 right, 16 fire
 //      SCREEN                      OK <text> : a line for each row, as well as it can be read
 //      PORTS                       OK <ROM> <RAM> <NMIs on> <frame's sync> <line's sync> <ULA's line, 0-7> <its 207> <television's line>
-//                                  <T-states in the frame>, then the AY's 16 registers
+//                                  <T-states in the frame> <and since it was made>, then the AY's 16 registers
 //      FRAMES [<buffers>]          OK <longest> <over> <elsewhere> <late> <not ready> <shown again> <sound ran out> <buffers> <never shown>
 //                                  <longest to draw> <least time to spare> <rows late> : how frames have gone since the last one
 //                                  (ZXSTATISTICS and DSPTIMING). The display has 3 buffers, or can be given 1
@@ -402,6 +402,7 @@ static void _Ports(void) {
     _Reply("OK");
     const int values[] = { ZXGetROM(),ZXGetRAM(),zx.isNMI,zx.isVSync,zx.isHSync,zx.counter,ZXTime() - zx.zero,VIDLine(),ZXTime() };
     for (unsigned i = 0;i < sizeof(values) / sizeof(values[0]);i++) _AddText(" %X",values[i]);
+    _AddText(" %llX",(unsigned long long)ZXNow());
     for (int i = 0;i < 16;i++) _AddText(" %02X",AUDRegister(i));
 }
 

@@ -97,10 +97,14 @@ uint8_t KEEPINRAM(KEYRead)(uint8_t rows) {
 
 #define TYPE_SIZE       (1024)                                                      // The most that can be waiting
 #define TYPE_DOWN       (4)                                                         // Frames a key is held for,
-#define TYPE_FRAMES     (8)                                                         // of these for each
+#define TYPE_FRAMES     (8)                                                         // of these for each,
+#define WAIT_LOOP       (0x04CA)                                                    // All three editions of the ROM wait for a key here
+#define WAIT_END        (0x04D3)
+#define PUSHED          (8)                                                         // What the NMI's routine has pushed
+#define TYPE_MOST       (25)                                                        // It waits this long for BASIC to want a key. A program's own way of reading them can't be seen
 
 static char typing[TYPE_SIZE];
-static int typeStart = 0,typeLength = 0,typeFrame = 0;
+static int typeStart = 0,typeLength = 0,typeFrame = 0,typeWait = 0;
 
 /**
  * @brief      Hold down, or let go of, the keys for a character. The arrows are 8 left, 9 right, 11 up and 12 down. 14 is FUNCTION,
@@ -124,6 +128,19 @@ static void _TypeKey(char c,bool isDown) {
 }
 
 /**
+ * @brief      BASIC wants a key. It doesn't see one that comes while it is still busy with the last, which on a long line can take
+ *             many frames. It waits in a loop, that is interrupted for the picture in SLOW, and in FAST calls it. A frame ends in
+ *             there, so where it will go back to is on the stack.
+ */
+static bool _IsWaiting(void) {
+    for (int at = 0;at <= PUSHED;at += PUSHED) {
+        const uint16_t pc = ZXPeek(z80.sp.w + at) | (ZXPeek(z80.sp.w + at + 1) << 8);
+        if (pc >= WAIT_LOOP && pc < WAIT_END) return true;
+    }
+    return false;
+}
+
+/**
  * @brief      Type some text, after any that is waiting. What there is no room for is lost.
  */
 void KEYType(const char *text) {
@@ -135,6 +152,8 @@ bool KEYIsTyping(void) { return typeStart != typeLength; }
 
 void KEYUpdate(void) {
     if (typeStart == typeLength) return;
+    if (typeFrame == 0 && !_IsWaiting() && typeWait++ < TYPE_MOST) return;
+    typeWait = 0;
     if (typeFrame == 0) _TypeKey(typing[typeStart],true);
     if (typeFrame == TYPE_DOWN) _TypeKey(typing[typeStart],false);
     if (++typeFrame < TYPE_FRAMES) return;

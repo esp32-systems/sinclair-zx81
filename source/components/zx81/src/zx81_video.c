@@ -12,7 +12,8 @@
 //      This is a television. It is sent dots and sync, and works out where on the screen they are.
 //
 //      A line starts when sync does, if the last one started nearly a line ago. Sync that comes sooner is only black. If none comes, the
-//      television starts one itself. Sync that is long, at least two lines, sends it back to the top when it ends, if it has shown most
+//      television starts one itself. If two come too soon, a line apart, then it is the television that is out of step, and it starts
+//      its line with the second. Sync that is long, at least two lines, sends it back to the top when it ends, if it has shown most
 //      of a screen by then. With no such sync it goes back by itself, a little late, so the picture rolls.
 //
 //      Sync is black, as are dots. SAVE and LOAD make their stripes by it.
@@ -44,6 +45,7 @@
 #define TOP_60HZ        (8)
 #define NEW_LINE        (180)                                                       // T-states since the last line started, for sync to start another,
 #define NO_SYNC         (ZX_LINE + 25)                                              // and for it to start without
+#define NEAR            (8)                                                         // Syncs this near to a line apart are a line apart
 #define FRAME_SYNC      (2 * ZX_LINE)                                               // The shortest that sends it back to the top,
 #define SCREEN_LINES    (200)                                                       // after this many lines
 #define MOST_50HZ       (340)                                                       // It goes back without any
@@ -130,7 +132,9 @@ static void KEEPINRAM(_Black)(int time) {
 bool KEEPINRAM(VIDSync)(bool on,int time) {
     if (on) {
         _LinesTo(time);
+        const int since = time - syncStart;
         if (time - lineStart >= NEW_LINE) { lineStart = time;line++; }
+        else if (since > ZX_LINE - NEAR && since < ZX_LINE + NEAR) lineStart = time;
         isSync = true;syncStart = blackTo = time;
         return false;
     }

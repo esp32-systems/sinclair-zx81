@@ -23,8 +23,9 @@
 //
 //      A real tape goes on when nobody is listening. This one stops.
 //
-//      A .p's name isn't known, so it has any name that LOAD asks for. If the tape hasn't a program of that name, or there is no tape,
-//      then the file of that name in the same directory is put in, or in the ZX81's own directory, which is where SAVE puts them.
+//      If the tape hasn't a program of the name that LOAD asks for, or there is no tape, then the file of that name in the same
+//      directory is put in, or in the ZX81's own directory, which is where SAVE puts them. If there is none, a .p that is in will do,
+//      as nobody knows what its name was.
 //
 
 #include <string.h>
@@ -501,9 +502,9 @@ static void _Search(void) {
     for (int i = program;i < count;i++) {
         bool same = programs[i].memory - programs[i].start == n;
         for (int j = 0;j < n && same;j++) same = bytes[programs[i].start + j] == ZXPeek(z80.de.w + j);
-        if (same || !programs[i].hasName) return;
+        if (same) return;
     }
-    _Fetch(wanted);
+    _Fetch(wanted);                                                                 // (If there is none, a .p that is in will do.)
 }
 
 /**

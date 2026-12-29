@@ -24,7 +24,9 @@
 //      while the program runs. While NMI is low the Z80 waits, unless it has halted, so it always goes on at the same place in a line.
 //
 //      The sync that starts a frame is made by the program. IN from an even port starts it, if there are no NMIs. OUT to any port ends
-//      it. The ULA's count of lines, and its 207, are held at 0 meanwhile. SAVE is the same signal, and is why the picture has stripes.
+//      it. The ULA's count of lines is held at 0 meanwhile, and its 207 is held too, and goes on from 31. Programs that make high
+//      resolution by sending this sync in every line need it to be past the ULA's own, or there are two, and the count is one out. The
+//      31 is MAME's, and where in a line their pictures come depends on it. SAVE is the same signal, and is why the picture has stripes.
 //
 //      What sees all this is a television : zx81_video.c. A frame is over when it goes back to the top.
 //
@@ -46,6 +48,7 @@
 
 #define SYNC_FROM       (16)                                                        // In the ULA's 207,
 #define SYNC_TO         (32)
+#define AFTER_VSYNC     (31)                                                        // Where in the 207 it goes on from, after a frame's sync
 #define ACKNOWLEDGED    (1)                                                         // How far into an interrupt it goes back to 0
 #define NMI_TIME        (11)                                                        // T-states to take one,
 #define NMI_DONE        (25)                                                        // and when that ends, after the sync starts, if the Z80 waited
@@ -155,6 +158,29 @@ static void KEEPINRAM(_SetSync)(bool isHSync,bool isVSync,int time) {
 static inline void _Zero(int time) { zx.zero = time;nextStart = time + SYNC_FROM; }
 
 /**
+ * @brief      The next thing that the ULA does : when, or a line's time from now if it is doing nothing.
+ */
+static int KEEPINRAM(_NextEvent)(void) {
+    if (zx.isVSync) return at + ZX_LINE;
+    return zx.isHSync ? nextEnd : nextStart;
+}
+
+/**
+ * @brief      The ULA's sync starts, or stops.
+ */
+static void KEEPINRAM(_Event)(int time) {
+    if (zx.isVSync) return;
+    if (zx.isHSync) { _SetSync(false,false,time);return; }
+    zx.zero = time - SYNC_FROM;nextEnd = time + SYNC_TO - SYNC_FROM;nextStart = time + ZX_LINE;
+    _SetSync(true,false,time);
+    zx.counter = (zx.counter + 1) & 7;
+    if (!zx.isNMI) return;
+    z80.nmi = true;
+    const int wait = time + NMI_DONE - NMI_TIME - at;
+    if (wait > 0) { at += wait;rest = 0; }
+}
+
+/**
  * @brief      An interrupt is being acknowledged, and the ULA's count starts again.
  */
 static uint8_t KEEPINRAM(_Acknowledge)(void) {
@@ -171,6 +197,7 @@ static uint8_t KEEPINRAM(_Acknowledge)(void) {
  */
 static void KEEPINRAM(_StartVSync)(int time) {
     if (zx.isVSync || zx.isNMI) return;
+    if (time >= _NextEvent()) _Event(_NextEvent());                                 // (It came during this instruction.)
     _SetSync(false,true,time);
     zx.counter = 0;lastSync = time;
     AUDTelevision(true,time);
@@ -180,7 +207,7 @@ static void KEEPINRAM(_StartVSync)(int time) {
 static void KEEPINRAM(_StopVSync)(int time) {
     if (!zx.isVSync) return;
     _SetSync(false,false,time);
-    _Zero(time);
+    zx.zero = time - AFTER_VSYNC;nextStart = zx.zero + ZX_LINE + SYNC_FROM;
     AUDTelevision(false,time);
     z80.stop = true;
 }
@@ -276,29 +303,6 @@ int KEEPINRAM(Z80Execute)(int cycles) {
 static int KEEPINRAM(_Rate)(void) {
     if (!turbo) return 1;
     return (zx.isNMI || (!zx.isVSync && at - lastSync > BLANK_TIME)) ? turboRate : 1;
-}
-
-/**
- * @brief      The next thing that the ULA does : when, or a line's time from now if it is doing nothing.
- */
-static int KEEPINRAM(_NextEvent)(void) {
-    if (zx.isVSync) return at + ZX_LINE;
-    return zx.isHSync ? nextEnd : nextStart;
-}
-
-/**
- * @brief      The ULA's sync starts, or stops.
- */
-static void KEEPINRAM(_Event)(int time) {
-    if (zx.isVSync) return;
-    if (zx.isHSync) { _SetSync(false,false,time);return; }
-    zx.zero = time - SYNC_FROM;nextEnd = time + SYNC_TO - SYNC_FROM;nextStart = time + ZX_LINE;
-    _SetSync(true,false,time);
-    zx.counter = (zx.counter + 1) & 7;
-    if (!zx.isNMI) return;
-    z80.nmi = true;
-    const int wait = time + NMI_DONE - NMI_TIME - at;
-    if (wait > 0) { at += wait;rest = 0; }
 }
 
 // *******************************************************************************************

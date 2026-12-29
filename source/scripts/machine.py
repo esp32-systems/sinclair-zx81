@@ -27,13 +27,18 @@ START_DIRECTORY = "sinclair-zx81"
 FRAME_RATE = 50
 REGISTERS = [ "AF","BC","DE","HL","IX","IY","SP","PC","AF'","BC'","DE'","HL'","I","R","IM","IFF" ]
 FLAGS = ("AF","SZ5H3PNC")
-DRIVES = { "0":"0","1":"1","tape":"2" }
-MODELS = [ "16k","48k","128k","plus2","plus2a","plus3" ]                           # In zx81_module.h's order
+DRIVES = { "tape":"0" }
+ROM_NAMES = [ "3rd","2nd","1st","h4th","tree4th" ]                                  # In zx81_roms.c's order,
+RAM_NAMES = [ "1k","2k","16k","32k","48k" ]                                         # and zx81_module.h's
 
-@Command("reset [" + " | ".join(MODELS) + "]","turn it off and on, perhaps as another model",words = (0,1))
+@Command("reset [" + " | ".join(ROM_NAMES) + "] [" + " | ".join(RAM_NAMES) + "]","turn it off and on, perhaps with another ROM or memory",words = (0,2))
 def ResetCommand(link,storage,words,args):
-    if words and words[0] not in MODELS: raise ControlError("reset [" + " | ".join(MODELS) + "]")
-    link.Command("RESET",*([ MODELS.index(words[0]) ] if words else []))
+    rom,ram = [ int(n) for n in link.Command("RESET").split() ] if words else (0,0)
+    for word in words:
+        if word in ROM_NAMES: rom = ROM_NAMES.index(word)
+        elif word in RAM_NAMES: ram = RAM_NAMES.index(word)
+        else: raise ControlError("reset [" + " | ".join(ROM_NAMES) + "] [" + " | ".join(RAM_NAMES) + "]")
+    if words: link.Command("RESET",rom,ram)
 
 @Command("resetkey","press the reset button","input")
 def ResetkeyCommand(link,storage,words,args):
@@ -57,8 +62,9 @@ def FramesCommand(link,storage,words,args):
     print("{0} display buffer{1}. The longest to draw one was {2}us, and {3} were never shown".format(buffers,"" if buffers == 1 else "s",drawing,missed))
     print("The display showed one again {0} times. The sound ran out {1} times".format(again,dry))
 
-@Command("ports","print the model, the paging and ULA ports, the T-state in the frame, and the AY's registers")
+@Command("ports","print the ROM and memory, what the ULA and the television are doing, and the AY's registers")
 def PortsCommand(link,storage,words,args):
     n = [ int(x,16) for x in link.Command("PORTS").split() ]
-    print(MODELS[n[0]],"FE={0:02X} 7FFD={1:02X} 1FFD={2:02X}{3} T={4}".format(n[1],n[2],n[3]," locked" if n[4] else "",n[5]))
-    print("AY   "+" ".join("R{0}={1:02X}".format(i,v) for i,v in enumerate(n[6:])))
+    print(ROM_NAMES[n[0]],RAM_NAMES[n[1]],"NMIs {0}, frame's sync {1}, line's sync {2}".format(*[ "on" if v else "off" for v in n[2:5] ]),
+          "ULA's line {0}, T {1}. Television's line {2}, T {3}".format(*n[5:9]))
+    print("AY   "+" ".join("R{0}={1:02X}".format(i,v) for i,v in enumerate(n[10:])))
