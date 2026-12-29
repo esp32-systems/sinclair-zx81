@@ -68,6 +68,40 @@ def Assemble(source):                                                           
         subprocess.run([ "z80asm","-o",d + "/a.bin",d + "/a.asm" ],check = True)
         with open(d + "/a.bin","rb") as f: return f.read()
 
+#
+#       WRX high resolution : 192 lines of 32 bytes, at 6000. Its own routine for the display is given to the ROM in IX.
+#
+HIRES = """
+        ld      ix,show
+wait:   jr      wait
+show:   ld      b,7
+delay:  djnz    delay
+        dec     b
+        ld      hl,6000h
+        ld      de,32
+        ld      b,192
+line:   ld      a,h             ; 4
+        ld      i,a             ; 9
+        ld      a,l             ; 4
+        call    dots + 8000h    ; 17
+        add     hl,de           ; 11
+        dec     b               ; 4
+        jp      nz,line         ; 10
+        call    0292h           ; back to the program, with NMIs, for the lines below
+        call    0220h           ; the frame's sync, and the lines above
+        ld      ix,show
+        jp      02a4h
+dots:   ld      r,a             ; 9
+        ds      32              ; 128
+        ret     nz              ; 11
+"""
+
+def HighProgram(source,picture,address):                                            # A program that shows it, with the picture in the file too
+    program = Program({ 1:Assemble(source),10:"{RAND}{USR}16514" })
+    program = bytearray(program + bytes(address - 0x4009 - len(program)) + picture)
+    program[0x4014 - 0x4009:0x4016 - 0x4009] = (0x4009 + len(program)).to_bytes(2,"little") # (E_LINE is after it, so that it is loaded.)
+    return bytes(program)
+
 class Result: pass
 
 def Run(*args,files = None,keep = ()):                                              # Until it ends by itself. files go on the "card", and keep come back

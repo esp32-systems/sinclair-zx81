@@ -3,7 +3,7 @@
 # *******************************************************************************************
 #
 #       Name :      board.py
-#       Purpose :   Makes the tapes and disks for trying it on the board, from the tests' own programs.
+#       Purpose :   Makes the programs for trying it on the board.
 #       Date :      29th December 2026
 #       Author :    Paul Robson (paul@robsons.org.uk) and claude.ai
 #
@@ -12,63 +12,34 @@
 #
 #       board.py <directory>                   It needs z80asm
 #
-#       stripes48.tap      The border and the attributes changed as they are drawn, for the 16K and 48K,
-#       stripes128.tap     and for the others, whose lines are longer
-#       loader.tzx         A loader of a tape's own. The border is green at the end if it loaded, and red if not
-#       modes.dsk          Starts by itself on a +3, and tries the memory's modes. The border is green at the end
+#       wrx.p         High resolution : rings, that should be round, smooth and still. SPACE does nothing
+#       zonx.p        The ZonX plays an A, 440Hz, for as long as it runs
+#       bm3.p         Times itself in SLOW, by the ZX81's own count of frames. It should say 65.8 seconds, as it takes a frame to be a fiftieth, after 65
+#       fast.p        The same in FAST, by a clock : the display is blank for 16 seconds
+#       print.p       LPRINT and COPY. What they print is in printer.pbm
 #
 # *******************************************************************************************
 # *******************************************************************************************
 
-import os,struct,subprocess,sys,tempfile
+import os,sys
+from program import Assemble,HIRES,HighProgram,Program
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ORDER = [ 1,6,2,7,3,8,4,9,5 ]
+def Rings():                                                                        # 192 lines of 32 bytes
+    out = bytearray()
+    for y in range(192):
+        bits = "".join("1" if int(((x - 128) ** 2 + (y - 96) ** 2) ** 0.5) % 12 < 3 else "0" for x in range(256))
+        out += bytes(int(bits[i:i + 8],2) for i in range(0,256,8))
+    return bytes(out)
 
-def Assemble(name,before = ""):
-    with tempfile.TemporaryDirectory() as directory:
-        with open(os.path.join(HERE,name)) as f: source = before + f.read()
-        with open(directory + "/a.asm","w") as f: f.write(source)
-        subprocess.run([ "z80asm","-o",directory + "/a.bin",directory + "/a.asm" ],check = True)
-        with open(directory + "/a.bin","rb") as f: return f.read()
-
-def Block(flag,data):
-    check = flag
-    for b in data: check ^= b
-    return bytes([ flag ]) + data + bytes([ check ])
-
-def Number(n): return str(n).encode() + bytes([ 14,0,0,n & 255,n >> 8,0 ])
-
-def Program(name,code,address):                                                     # BASIC that loads it and runs it : the blocks
-    line = b"\xFD" + Number(address - 1) + b":\xEF\"\"\xAF:\xF9\xC0" + Number(address) + b"\r" # CLEAR : LOAD ""CODE : RANDOMIZE USR
-    basic = struct.pack(">H",10) + struct.pack("<H",len(line)) + line
-    name = name.encode().ljust(10)
-    return [ Block(0,b"\0" + name + struct.pack("<HHH",len(basic),10,len(basic))),Block(255,basic),
-             Block(0,b"\3" + name + struct.pack("<HHH",len(code),address,32768)),Block(255,code) ]
-
-def Tap(blocks): return b"".join(struct.pack("<H",len(b)) + b for b in blocks)
-
-def Tzx(blocks,secret):                                                             # And the block that is only for that loader
-    out = b"ZXTape!\x1A\x01\x14" + b"".join(b"\x10" + struct.pack("<HH",1000,len(b)) + b for b in blocks)
-    return out + b"\x11" + struct.pack("<HHHHHHBH",2168,600,650,560,1120,2000,8,1000) + struct.pack("<I",len(secret))[:3] + secret
-
-def Disk(boot):
-    out = (b"MV - CPCEMU Disk-File\r\nDisk-Info\r\n".ljust(0x30,b"\0") + bytes([ 40,1 ]) + struct.pack("<H",256 + 9 * 512)).ljust(256,b"\0")
-    for t in range(40):
-        info = b"Track-Info\r\n".ljust(16,b"\0") + bytes([ t,0,0,0,2,9,0x4E,0xE5 ]) + b"".join(bytes([ t,0,s,2,0,0,0,0 ]) for s in ORDER)
-        out += info.ljust(256,b"\0") + b"".join(boot if (t,s) == (0,1) else b"\xE5" * 512 for s in ORDER)
-    return out
-
-secret = bytes((i * 7 + (i >> 4)) & 255 for i in range(1024))
-check = 0
-for b in secret: check ^= b
-boot = bytearray(Assemble("disk/boot.asm"))
-boot[15] = (3 - sum(boot)) & 255                                                    # A sector to start from adds up to 3
+LOOP = { 100:"{LET}K=0",110:"{LET}K=K+1",120:"{LET}A=K/K*K+K-K",130:"{IF}K<1000{THEN}{GOTO}110" }
+ZONX = Assemble("ld hl,list\nld b,4\nloop: ld a,(hl)\nout (0dfh),a\ninc hl\nld a,(hl)\nout (0fh),a\ninc hl\ndjnz loop\nret\nlist: db 0,231,1,0,7,62,8,15\n")
 files = {
-    "stripes48.tap" : Tap(Program("stripes48",Assemble("screen/stripes.asm","LINE: equ 224\nSTART: equ 24 * 224\n"),32768)),
-    "stripes128.tap" : Tap(Program("stripes128",Assemble("screen/stripes.asm","LINE: equ 228\nSTART: equ 24 * 228\n"),32768)),
-    "loader.tzx" : Tzx(Program("loader",Assemble("tape/loader.asm"),40000),secret + bytes([ check ])),
-    "modes.dsk" : Disk(bytes(boot))
+    "wrx.p" : HighProgram(HIRES,Rings(),0x6000),
+    "zonx.p" : Program({ 1:ZONX,10:"{RAND}{USR}16514",20:"{PRINT}\"A : 440HZ\"",30:"{GOTO}30" }),
+    "bm3.p" : Program({ 10:"{SLOW}",20:"{PRINT}\"START\"",30:"{POKE}16437,255",40:"{POKE}16436,255",**LOOP,         # FRAMES counts down
+                        200:"{PRINT}(65535-{PEEK}16436-256*{PEEK}16437)/50;\" SECONDS\"" }),
+    "fast.p" : Program({ 10:"{FAST}",**LOOP,200:"{SLOW}",210:"{PRINT}\"READY\"" }),
+    "print.p" : Program({ 10:"{FOR}I=1{TO}5",20:"{LPRINT}\"LINE \";I",30:"{PRINT}\"COPIED \";I",40:"{NEXT}I",50:"{COPY}" })
 }
 for name,data in files.items():
     with open(os.path.join(sys.argv[1],name),"wb") as f: f.write(data)

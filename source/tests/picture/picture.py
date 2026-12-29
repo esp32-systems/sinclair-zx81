@@ -114,37 +114,8 @@ Check("BM3 in SLOW takes {0:.1f} seconds in turbo".format(took),took < 20,took)
 #       High resolution, by a program that has the ROM call it for the picture (by IX), and runs 32 NOPs for each line. Each line is
 #       207 T-states, without interrupts. It has the RAM at 4000 answer for I and R : a picture of random dots, at 6000.
 #
-HIRES = """
-        ld      ix,show
-wait:   jr      wait
-show:   ld      b,7
-delay:  djnz    delay
-        dec     b
-        ld      hl,6000h
-        ld      de,32
-        ld      b,192
-line:   ld      a,h             ; 4
-        ld      i,a             ; 9
-        ld      a,l             ; 4
-        call    dots + 8000h    ; 17
-        add     hl,de           ; 11
-        dec     b               ; 4
-        jp      nz,line         ; 10
-        call    0292h           ; back to the program, with NMIs, for the lines below
-        call    0220h           ; the frame's sync, and the lines above
-        ld      ix,show
-        jp      02a4h
-dots:   ld      r,a             ; 9
-        ds      32              ; 128
-        ret     nz              ; 11
-"""
 def HighResolution(source,picture,address,*options):
-    program = Program({ 1:Assemble(source),10:"{RAND}{USR}16514" })
-    program += bytes(address - 0x4009 - len(program)) + picture                     # (E_LINE is after it, so that it is loaded.)
-    program = bytearray(program)
-    end = 0x4009 + len(program)
-    program[0x4014 - 0x4009:0x4016 - 0x4009] = end.to_bytes(2,"little")
-    return Run("-load","CARD/a.p","-frames","900",*options,files = { "a.p" : bytes(program) })
+    return Run("-load","CARD/a.p","-frames","900",*options,files = { "a.p" : HighProgram(source,picture,address) })
 
 def Found(r,picture):                                                               # Where on the display the picture is
     dots = [ "".join(map(str,row)) for row in Picture(r.shot) ]

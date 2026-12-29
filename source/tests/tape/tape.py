@@ -58,6 +58,17 @@ def Tzx(tapes):                                                                 
         out += b"\x19" + struct.pack("<I",len(body)) + body
     return out
 
+def Csw(tapes,rate = 44100):                                                         # Version 1 : how many samples each half is
+    out = bytearray(b"Compressed Square Wave\x1A\1\1" + struct.pack("<HBB",rate,1,0) + bytes(3))
+    for data in tapes:
+        at,done = 0,0
+        for length in [ 3250000 ] + Waves(data):
+            at += length
+            samples = at * rate // 3250000 - done
+            done += samples
+            out += bytes([ samples ]) if samples < 256 else b"\0" + struct.pack("<I",samples)
+    return bytes(out)
+
 def Zip(name,data):
     out = io.BytesIO()
     with zipfile.ZipFile(out,"w",zipfile.ZIP_DEFLATED) as z: z.writestr(name,data)
@@ -67,7 +78,7 @@ one,two = Says("FIRST"),Says("SECOND")
 tapes = [ Name("ONE") + one,Name("TWO") + two ]
 kinds = {
     "game.p" : one,"game.p81" : tapes[0],"game.81" : tapes[0],"game.zip" : Zip("GAME.P",one),
-    "game.tzx" : Tzx(tapes[:1]),"game.wav" : Wav(tapes[:1])
+    "game.tzx" : Tzx(tapes[:1]),"game.wav" : Wav(tapes[:1]),"game.csw" : Csw(tapes[:1])
 }
 for name,data in kinds.items():
     for how in ([],[ "-real" ]):

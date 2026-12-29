@@ -25,7 +25,7 @@
 #define ZX_BLOCK        (0x2000)                                                    // Memory is in 8K blocks
 
 typedef enum { RAM_1K,RAM_2K,RAM_16K,RAM_32K,RAM_48K,ZX_RAMS } ZXRAM;
-typedef enum { CHARS_ROM,CHARS_NONE,CHARS_64,CHARS_128,CHARS_QS,ZX_CHARS } ZXCHARS; // What is at 2000, and where characters can be : see zx81_machine.c
+typedef enum { CHARS_ROM,CHARS_WRX,CHARS_64,CHARS_128,CHARS_QS,ZX_CHARS } ZXCHARS; // What is at 2000, and where characters can be : see zx81_machine.c
 
 typedef struct {
     uint8_t *ram;                                                                   // 64K, as it is addressed. 0-2000 isn't used

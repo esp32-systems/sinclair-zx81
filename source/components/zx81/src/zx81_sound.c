@@ -15,8 +15,8 @@
 //      What is heard is worked out as the machine runs : a change fills in the samples up to when it happened, and each is the average
 //      level over its time. The sound task takes them from a queue. (This is the Spectrum emulator's.)
 //
-//      The AY counts once every 16 T-states, as its clock is half of the Z80's. Rather than do each count, it is worked out how many go by before anything that can be
-//      heard changes.
+//      The AY counts once every 16 T-states, as its clock is half of the Z80's. Rather than do each count, it is worked out how many go
+//      by before anything that can be heard changes.
 //
 
 #include <string.h>

@@ -90,12 +90,12 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with: { name: zx81-windows, path: zx81 }
-      - name: It runs, and starts BASIC
+      - name: It runs, and says which ROM it wants (none may be put here)
         shell: bash
         run: |
           cd zx81 && ./zx81.exe --help
-          mkdir card && ./zx81.exe -storage card -headless -speed 0 -model 48k -type 'p6*7\n' -frames 300 -text text.txt
-          cat text.txt && grep "^42" text.txt
+          mkdir card && (./zx81.exe -storage card -headless -speed 0 -frames 100 > said.txt 2>&1 || true)
+          cat said.txt && grep "zx81b.rom" said.txt
 
   board:
     runs-on: ubuntu-24.04
@@ -132,5 +132,5 @@ jobs:
           mv zx81-windows zx81 && zip -qr zx81-windows.zip zx81
           (cd zx81-board && zip -q ../zx81-board.zip *)
           gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
-            --notes "The ROMs are Amstrad's, and are included by their permission : see NOTICE. The board : esptool write-flash 0 zx81-board.bin, as install.md says" \
+            --notes "It needs a ZX81's ROM, which isn't included : see roms.md. The board : esptool write-flash 0 zx81-board.bin, as install.md says" \
             zx81-linux/zx81-linux.tar.gz zx81-windows.zip zx81-board.zip zx81-board/*

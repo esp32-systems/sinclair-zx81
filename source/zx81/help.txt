@@ -23,3 +23,17 @@ Options :
   -debug           start in the debugger
 
 Print Screen is the menu, and Scroll Lock the debugger. Ctrl-Escape restarts it. Ctrl-F12 is turbo.
+
+At the start of a line each key is a word :
+  Q PLOT   W UNPLOT E REM    R RUN    T RAND   Y RETURN U IF     I INPUT  O POKE   P PRINT
+  A NEW    S SAVE   D DIM    F FOR    G GOTO   H GOSUB  J LOAD   K LIST   L LET
+  Z COPY   X CLEAR  C CONT   V CLS    B SCROLL N NEXT   M PAUSE
+With Shift :
+  Q ""     W OR     E STEP   R <=     T <>     Y >=     U $      I (      O )      P "
+  A STOP   S LPRINT D SLOW   F FAST   G LLIST  H **     J -      K +      L =
+  Z :      X ;      C ?      V /      B *      N <      M >      . ,      SPACE pound
+  1 EDIT   2 AND    3 THEN   4 TO     5-8 the arrows    9 GRAPHICS        0 RUBOUT
+After Tab, which is FUNCTION :
+  Q SIN    W COS    E TAN    R INT    T RND    Y STR$   U CHR$   I CODE   O PEEK   P TAB
+  A ARCSIN S ARCCOS D ARCTAN F SGN    G ABS    H SQR    J VAL    K LEN    L USR
+  Z LN     X EXP    C AT     B INKEY$ N NOT    M PI
