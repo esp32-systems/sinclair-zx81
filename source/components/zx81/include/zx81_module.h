@@ -141,7 +141,7 @@ void TAPRewind(void);
 int TAPPercent(void);                                                               // How far through it is
 int TAPPrograms(void);                                                              // How many were found on it
 int TAPMemory(void);                                                                // The address after what its first program needs
-bool TAPNeedsRun(void);                                                             // Its first doesn't start by itself
+int TAPFirstLine(void);                                                             // Where its first starts, or 0 if it does so by itself
 bool TAPHasBegun(void);                                                             // Something has used it since it was put in, or rewound
 bool TAPIsMoving(void);                                                             // Something is reading it, or writing
 bool TAPRead(int time);                                                             // The level. (An IN from port FE)

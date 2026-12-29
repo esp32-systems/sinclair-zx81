@@ -9,7 +9,7 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      play <directory> <file in it> <pictures> [-ram <n>] [-chars <n>] [-top <page>] [-seed <n>] [-frames <n>] [-keys <keys>] [-first <text>]
+//      play <directory> <file in it> <pictures> [-ram <n>] [-chars <n>] [-top <page>] [-seed <n>] [-frames <n>] [-keys <keys>] [-first <text>] [-plain 1]
 //
 //      The machine's own parts are linked in, without a window or any time, so it goes as fast as it can, and does the same thing each
 //      time for the same seed, which is made from the file's name. play.py runs this for a whole directory of programs.
@@ -17,7 +17,7 @@
 //      It sees the machine as a person does, but for two things : what BASIC is doing is known from its system variables, and the keys
 //      that a program looks for are found in its listing, as well as in what it says on the screen.
 //
-//          BASIC has stopped       CONT, GOTO 1, RUN, or RAND USR 16514 if there is machine code that nothing calls
+//          BASIC has stopped       CONT, GOTO 1 or a likelier line, RUN, or RAND USR 16514 if there is machine code that nothing calls
 //          INPUT                   An answer that suits the question : Y or N, a number, a name, a direction
 //          Anything else           Keys at random, held for different times, and sometimes two. The keys that were found come up more
 //
@@ -29,7 +29,8 @@
 //      the same moment with nothing held, one key, and another. What it found goes to stdout, as lines of a name and a value.
 //
 //      -top raises RAMTOP to that page before LOAD, for programs that need more than 16K. -keys are the only ones to press. -first is
-//      typed before any others, with \n for NEWLINE and ~ to wait a second.
+//      typed before any others, with \n for NEWLINE and ~ to wait a second. With -plain nothing is
+//      compared, so it is quicker.
 //
 
 #define _GNU_SOURCE
@@ -184,6 +185,7 @@ static uint32_t _Hash(const void *data,int size) {
 #define SHIFT           ('^')
 
 static int weights[128];                                                            // How likely each is
+static bool isPlain = false;                                                        // -plain : nothing is compared
 static const char *only = NULL;                                                     // -keys
 static char pressed[128];                                                           // Those that were found, and did something
 
@@ -219,6 +221,17 @@ static void _KeysInListing(void) {
             if (code >= 28 && code <= 63) _Weigh(VIDCharacter(code),12);
             if (code == 18) _Weigh(NEWLINE,8);
         }
+    }
+}
+
+/**
+ * @brief      A letter that is white on black at the start of a word that isn't, as in a menu.
+ */
+static void _KeysInverse(void) {
+    const uint16_t from = _Word(0x400C),to = _Word(0x4010);
+    for (uint16_t a = from;a < to && a - from < 33 * 25;a++) {
+        const uint8_t before = ZXPeek(a - 1),b = ZXPeek(a),next = ZXPeek(a + 1);
+        if ((b & 0xC0) == 0x80 && (b & 0x3F) >= 0x1C && !(before & 0x80) && !(next & 0x80)) _Weigh(VIDCharacter(b & 0x3F),6);
     }
 }
 
@@ -319,7 +332,7 @@ static void _Check(void) {
     static uint8_t which[MOST_TRIED + 1][LOOKS][CELLS];
     int keys[MOST_TRIED + 1],count = 0,counts[MOST_TRIED + 1][LOOKS];
     bool isUsed[128] = { false },isMoving[MOST_TRIED + 1] = { false };
-    static const char usual[] = "58670 opqazxm\n1";
+    static const char usual[] = "58670\nopqazxm1";
     keys[count++] = 0;
     if (only != NULL) { for (int i = 0;only[i] != '\0' && count <= MOST_TRIED;i++) keys[count++] = (only[i] == '_') ? ' ' : (only[i] == '/') ? NEWLINE : only[i]; }
     else {
@@ -374,6 +387,24 @@ static char reports[200] = "";
 static uint32_t seen[SCREENS];                                                      // Screens there have been after an answer, or that were still
 static int seenCount = 0;
 static bool hasCode = false,callsCode = false;                                      // A REM with machine code, and a USR
+static int starts[4],startCount = 0,startsTried = 0;                                // Lines that may be where it starts, if 1 isn't
+
+/**
+ * @brief      A program may begin with its subroutines, or the line that saves it. So it may start after a SAVE or a RETURN.
+ */
+static void _FindStarts(void) {
+    for (int token = 0xF8;token <= 0xFE;token += 6) {
+        bool wasIt = false;
+        int lines = 0;
+        for (uint16_t a = 0x407D;a + 5 < _Word(0x400C) && lines < 400;lines++) {
+            const int number = (ZXPeek(a) << 8) | ZXPeek(a + 1);
+            if (wasIt && startCount < 4 && number < 10000) starts[startCount++] = number;
+            wasIt = ZXPeek(a + 4) == token;
+            if (token == 0xFE && lines > 30) break;
+            a += 4 + _Word(a + 2);
+        }
+    }
+}
 
 static void _Remember(void) {
     const uint32_t h = _Hash(text,sizeof(text));
@@ -403,7 +434,11 @@ static void _Stopped(void) {
     if (report[0] != '\0' && strstr(reports,report) == NULL && strlen(reports) + strlen(report) + 2 < sizeof(reports)) { strcat(reports,report);strcat(reports," "); }
     if (quickStops > 14) { givenUp = frames;return; }
     const bool canGoOn = report[0] == 'D' || report[0] == '5' || report[0] == '9';
-    if (canGoOn && quickStops < 3) _TypeOut("c\\n");                                // CONT
+    if (startsTried < startCount && !canGoOn) {
+        char line[20];
+        snprintf(line,sizeof(line),"g%d\\n",starts[startsTried++]);
+        _TypeOut(line);
+    } else if (canGoOn && quickStops < 3) _TypeOut("c\\n");                                // CONT
     else switch (quickStops % 4) {
         case 0 : case 1 :   _TypeOut("g1\\n");break;
         case 2 :            _TypeOut("r\\n");break;
@@ -429,7 +464,7 @@ static int _Most(void) {
  * @brief      Answer an INPUT.
  */
 static void _Answer(void) {
-    static const char *const words[] = { "n","s","e","w","look","i","get all","u","d","help","north","south","east","west","open door","a1","b2","e2e4","5","1","a","x" };
+    static const char *const words[] = { "n","s","e","w","look","i","get all","u","d","help","north","south","east","west","open door","a1","b2","e2e4","5","1","a","x","yes","no","3f","ok","p","l","r" };
     char line[40];
     if (_IsNumber()) {
         const int most = _Most();
@@ -447,6 +482,16 @@ static void _Answer(void) {
     }
     answers++;
     _TypeOut(line);
+    _Look();_Remember();
+}
+
+/**
+ * @brief      It waits for something, and may read a line by itself, as an adventure in machine code does.
+ */
+static void _TypeWord(void) {
+    static const char *const lines[] = { "look","n","s","e","w","yes","no","1","help","north","get all","inventory","5","u","d" };
+    for (const char *p = lines[_Random(sizeof(lines) / sizeof(lines[0]))];*p != '\0';p++) { _Hold(*p,0,8);_Run(8); }
+    _Hold(NEWLINE,0,8);_Run(40);
     _Look();_Remember();
 }
 
@@ -477,6 +522,7 @@ int main(int argc,char *argv[]) {
         if (strcmp(o,"-frames") == 0) most = atoi(v);
         if (strcmp(o,"-keys") == 0) only = v;
         if (strcmp(o,"-first") == 0) first = v;
+        if (strcmp(o,"-plain") == 0) isPlain = atoi(v) != 0;
     }
     tries = mmap(NULL,sizeof(TRIES),PROT_READ | PROT_WRITE,MAP_SHARED | MAP_ANONYMOUS,-1,0);
     if (!MODLoad(NULL) || !ZXInitialise() || !AUDInitialise(48000)) return 2;
@@ -491,7 +537,8 @@ int main(int argc,char *argv[]) {
         char line[80];
         const bool ok = TAPInsert(name);
         if (!ok) { printf("refused\t1\n");return 0; }
-        snprintf(line,sizeof(line),"o16389,%d\\na\\n\\p\\p\\p\\p\\p\\p\\pj\"\"\\n%s",top,TAPNeedsRun() ? "g1\\n" : "");
+        snprintf(line,sizeof(line),"o16389,%d\\na\\n\\p\\p\\p\\p\\p\\p\\pj\"\"\\n",top);
+        if (TAPFirstLine() != 0) sprintf(line + strlen(line),"g%d\\n",TAPFirstLine());
         INPTypeWhenReady(line);
     }
     for (int i = 0;i < 4000 && !(TAPHasBegun() && !TAPIsMoving() && !INPIsTyping());i++) _Frame(false);
@@ -500,12 +547,13 @@ int main(int argc,char *argv[]) {
     int still = 0,nextCheck = 150,seenBlank = 0,seenStripes = 0,turns = 0,black,outside;
     bool isStarted = false,isHalf = false;
     uint32_t last = 0;
-    static const char usual[] = "56780qaopmzxnwsdkjli12349y\n";
-    for (const char *p = usual;*p != '\0';p++) weights[(int)*p] = 1;
+    for (int c = 0;c < 128;c++) if (isdigit(c) || islower(c) || c == NEWLINE || c == SHIFT) weights[c] = 1;
+    for (const char *p = "qaopmzx";*p != '\0';p++) weights[(int)*p] = 2;
     weights['5'] = weights['8'] = weights['0'] = weights[NEWLINE] = 3;weights['6'] = weights['7'] = 2;
     for (uint16_t a = 0x407D;a < _Word(0x400C);a++) callsCode |= ZXPeek(a) == 0xD4;
     hasCode = ZXPeek(0x4081) == 0xEA && (ZXPeek(0x4082) >= 0x40 || _Word(0x407F) > 60);
-    _KeysInListing();
+    if (hasCode && callsCode) weights[' '] = 1;                                     // Otherwise it is BREAK
+    _KeysInListing();_FindStarts();
     if (first != NULL) {
         for (const char *p = first;*p != '\0';p++) {
             if (*p == '~') { _Run(50);continue; }
@@ -541,13 +589,14 @@ int main(int argc,char *argv[]) {
             if (isCommand && !_IsEmpty()) _Stopped(); else if (!isCommand) _Answer();
             continue;
         }
-        if (frames - began > nextCheck && black > 0) {
+        if (!isPlain && frames - began > nextCheck && black > 0) {
             _Check();
             nextCheck = frames - began + ((finds >= 2) ? 2500 : 500);
         }
-        _KeysOnScreen();
+        _KeysOnScreen();_KeysInverse();
         const uint32_t now = _Hash(dots,PICTURE);
         if (now == last) _Remember();
+        if (now == last && only == NULL && _Random(8) == 0) { _TypeWord();last = 0;continue; }
         last = now;
         const int key = _AnyKey();
         static const int times[] = { 4,8,12,16,25,40,60 };

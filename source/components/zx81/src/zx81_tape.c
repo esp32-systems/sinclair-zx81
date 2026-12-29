@@ -633,14 +633,19 @@ int TAPPrograms(void) { return count; }
 int TAPMemory(void) { return (count == 0) ? 0 : FIRST_BYTE + programs[0].end - programs[0].memory; }
 
 /**
- * @brief      Was its first program saved by typing SAVE ? Then it stops when it is loaded, for somebody to type RUN. One that saved
- *             itself has a next line (NXTLIN), and goes on from there. It isn't so if there is no program.
+ * @brief      Where its first program has to be told to start, if it was saved by typing SAVE : it stops when it is loaded, for
+ *             somebody to type RUN. One that saved itself has a next line (NXTLIN), and goes on from there.
+ *
+ * @return     A line, or 0 if it starts itself. It is 1, unless the file's name has another, as in "Quest [GOTO 20].p".
  */
-bool TAPNeedsRun(void) {
-    if (count == 0) return false;
+int TAPFirstLine(void) {
+    if (count == 0) return 0;
     const uint8_t *memory = bytes + programs[0].memory;
     const int screen = _WordAt(memory + 0x400C - FIRST_BYTE),next = _WordAt(memory + 0x4029 - FIRST_BYTE);
-    return next >= screen && screen > 0x407D;
+    if (next < screen || screen <= 0x407D) return 0;
+    const char *said = strstr(where,"[GOTO ");
+    const int line = (said == NULL) ? 1 : atoi(said + 6);
+    return (line < 1 || line > 9999) ? 1 : line;
 }
 
 int TAPPercent(void) {

@@ -82,7 +82,7 @@ void INPRestart(void) {
 }
 
 /**
- * @brief      LOAD "", which is on J. A program that doesn't start by itself is told to GOTO 1, which
+ * @brief      LOAD "", which is on J. A program that doesn't start by itself is told to GOTO 1, or the line in its name, which
  *             is on G. RUN would lose its variables, and some were saved with what they need in those. It is given more memory if
  *             it needs it, and never less. With fast tapes it all goes by flat out, until the program has it.
  */
@@ -98,8 +98,10 @@ void INPStartTape(void) {
     }
     INPRestart();
     TAPRewind();
-    INPTypeWhenReady(TAPNeedsRun() ? "j\"\"\\ng1\\n" : "j\"\"\\n");
-    startLines = TAPNeedsRun() ? 2 : 1;isStarting = true;
+    char line[24];
+    snprintf(line,sizeof(line),TAPFirstLine() ? "j\"\"\\ng%d\\n" : "j\"\"\\n",TAPFirstLine());
+    INPTypeWhenReady(line);
+    startLines = TAPFirstLine() ? 2 : 1;isStarting = true;
 }
 
 /**

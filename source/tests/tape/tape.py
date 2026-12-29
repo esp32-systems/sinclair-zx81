@@ -90,6 +90,9 @@ Check("A .wav of 16 bits at 22050Hz, upside down",r.text.startswith("FIRST "),r.
 r = Run("-load","CARD/a.p","-frames","900",files = { "a.p" : Program({ 10:"{PRINT}\"HELLO\"",20:"{STOP}" },runs = False) })
 Check("One that has to be told to RUN",r.text.startswith("HELLO "),r.text)
 
+r = Run("-load","CARD/A [GOTO 30].p","-frames","900",files = { "A [GOTO 30].p" : Program({ 10:"{PRINT}\"HELLO\"",20:"{STOP}",30:"{PRINT}\"THERE\"" },runs = False) })
+Check("One that says where in its name",r.text.startswith("THERE "),r.text)
+
 for name,data in (("two.p81",b"".join(tapes)),("two.tzx",Tzx(tapes)),("two.wav",Wav(tapes))):
     r = Run("-tape","/" + name,"-type","j\"two\"\\n","-frames","1500",files = { name : data })
     Check("LOAD \"TWO\" goes past ONE, in " + name,r.text.startswith("SECOND "),r.text)

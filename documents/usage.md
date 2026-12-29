@@ -82,7 +82,7 @@ So `-type 'p6*7\n'` is `PRINT 6*7`, and `j""\n` is `LOAD ""`.
 
 `LOAD "NAME"` looks for it on the tape that is in, and then for `name.p` on the storage.
 
-Many programs were saved with nothing to start them. Those that the menu or `-load` starts are told `GOTO 1`, which unlike RUN keeps the variables that were saved with them. If a program's own instructions say otherwise, such as `RUN 9000` or `RAND USR 16514`, press Escape, and type that.
+Many programs were saved with nothing to start them. Those that the menu or `-load` starts are told `GOTO 1`, or the line in the file's name if it has one as in `Quest [GOTO 20].p`, which unlike RUN keeps the variables that were saved with them. If a program's own instructions say otherwise, such as `RUN 9000` or `RAND USR 16514`, press Escape, and type that.
 
 With "Tapes" at "Fast", what the ROM loads goes straight in. At "Real" it takes as long as it did, about five minutes for 16K, with its stripes and its sound.
 

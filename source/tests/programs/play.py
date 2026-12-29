@@ -12,7 +12,7 @@
 #
 #       play.py <directory> <results> [-jobs <n>] [-checked] [-list <file>] [-frames <n>] [-seed <n>] [-sheets]
 #
-#       Every .p file under <directory> is played by build/play, which make in this directory builds. Each result goes in a file of its
+#       Every .p file under <directory> is played by build/play, which make -f play.mk in this directory builds. Each result goes in a file of its
 #       own in <results> as it comes, and one that is there isn't done again. So it can be stopped, and carry on. There are no programs
 #       in here, and no pictures of any : it is for those that somebody has.
 #
@@ -45,10 +45,9 @@ def Result(results,name): return os.path.join(results,hashlib.sha1(name.encode()
 def Play(root,name,result,options):                                                 # The lines that it says, as a dictionary
     source = os.path.join(root,name)
     with tempfile.TemporaryDirectory() as card:
-        if "[Multipart]" in name:                                                   # It may want the others
-            for other in os.listdir(os.path.dirname(source)): shutil.copy(os.path.join(os.path.dirname(source),other),card)
-            file = os.path.basename(name)
-        else: file = "game.p";shutil.copy(source,os.path.join(card,file))
+        file = os.path.basename(name)
+        wanted = os.listdir(os.path.dirname(source)) if "[Multipart]" in name else [ file ]     # It may want the others
+        for other in wanted: shutil.copy(os.path.join(os.path.dirname(source),other),card)
         command = [ os.path.join(BUILD,"play-checked" if isChecked else "play"),card,file,result + ".pic" ] + options
         try:
             r = subprocess.run(command,capture_output = True,timeout = TIMEOUT * (8 if isChecked else 1),env = dict(os.environ,PLAY_NAME = name))
@@ -74,6 +73,12 @@ def Class(d):                                                                   
     if n("stripes") * 2 > n("turns"): return "striped"
     return "keys only" if n("answering") > 0 or n("answers") > 0 else "no keys"
 
+def UsesRAM(file):                                                                  # Does it set I to 20-3F, or write there ?
+    with open(file,"rb") as f: data = f.read()
+    ends = [ data[i - 1] for i in range(1,len(data) - 1) if data[i:i + 2] == b"\xED\x47" and data[i - 2] == 0x3E ]
+    writes = sum(data[i] in (0x11,0x21,0x22,0x32,0xCD) and 0x20 <= data[i + 2] < 0x40 for i in range(len(data) - 2))
+    return any(0x20 <= e < 0x40 for e in ends) or writes >= 4 and b"\xED\xB0" in data
+
 def One(job):
     name,options = job
     result = Result(RESULTS,name)
@@ -85,7 +90,8 @@ def One(job):
     tries = []
     if "fault" not in d and "refused" not in d and not options:
         lowi = d["lowi"].split()
-        if int(lowi[0]) > 100: tries.append([ "-chars","1" if int(lowi[2],16) - int(lowi[1],16) > 2 else "3" ])
+        if UsesRAM(os.path.join(ROOT,name)): tries.append([ "-chars","1" ])
+        elif int(lowi[0]) > 100 : tries.append([ "-chars","3" ])
         if " 4/" in " " + d["reports"]: tries.append([ "-ram","3","-top","191" ] + (tries[0] if tries else []))
     for more in tries:
         again = Play(ROOT,name,result + "b",base + more)
