@@ -101,10 +101,11 @@ uint8_t KEEPINRAM(KEYRead)(uint8_t rows) {
 #define WAIT_LOOP       (0x04CA)                                                    // All three editions of the ROM wait for a key here
 #define WAIT_END        (0x04D3)
 #define PUSHED          (8)                                                         // What the NMI's routine has pushed
+#define TYPE_HELD       (20)                                                        // For a program, which may look at them only a few times a second
 #define TYPE_MOST       (25)                                                        // It waits this long for BASIC to want a key. A program's own way of reading them can't be seen
 
 static char typing[TYPE_SIZE];
-static int typeStart = 0,typeLength = 0,typeFrame = 0,typeWait = 0;
+static int typeStart = 0,typeLength = 0,typeFrame = 0,typeWait = 0,typeDown = 0;
 
 /**
  * @brief      Hold down, or let go of, the keys for a character. The arrows are 8 left, 9 right, 11 up and 12 down. 14 is FUNCTION,
@@ -152,10 +153,13 @@ bool KEYIsTyping(void) { return typeStart != typeLength; }
 
 void KEYUpdate(void) {
     if (typeStart == typeLength) return;
-    if (typeFrame == 0 && !_IsWaiting() && typeWait++ < TYPE_MOST) return;
-    typeWait = 0;
-    if (typeFrame == 0) _TypeKey(typing[typeStart],true);
-    if (typeFrame == TYPE_DOWN) _TypeKey(typing[typeStart],false);
-    if (++typeFrame < TYPE_FRAMES) return;
+    if (typeFrame == 0) {
+        const bool isWanted = _IsWaiting();
+        if (!isWanted && typeWait++ < TYPE_MOST) return;
+        typeDown = isWanted ? TYPE_DOWN : TYPE_HELD;typeWait = 0;
+        _TypeKey(typing[typeStart],true);
+    }
+    if (typeFrame == typeDown) _TypeKey(typing[typeStart],false);
+    if (++typeFrame < typeDown + TYPE_FRAMES - TYPE_DOWN) return;
     typeFrame = 0;typeStart++;
 }

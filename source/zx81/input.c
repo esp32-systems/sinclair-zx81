@@ -78,7 +78,8 @@ void INPRestart(void) {
 }
 
 /**
- * @brief      LOAD "", which is on J. A program that doesn't start by itself is told to RUN, which is on R. It is given more memory if
+ * @brief      LOAD "", which is on J. A program that doesn't start by itself is told to GOTO 1, which
+ *             is on G. RUN would lose its variables, and some were saved with what they need in those. It is given more memory if
  *             it needs it, and never less.
  */
 void INPStartTape(void) {
@@ -93,7 +94,7 @@ void INPStartTape(void) {
     }
     INPRestart();
     TAPRewind();
-    INPTypeWhenReady(TAPNeedsRun() ? "j\"\"\\nr\\n" : "j\"\"\\n");
+    INPTypeWhenReady(TAPNeedsRun() ? "j\"\"\\ng1\\n" : "j\"\"\\n");
 }
 
 /**
