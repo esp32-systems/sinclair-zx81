@@ -142,7 +142,11 @@ bool ROMLoad(const char *machine,ROMFILE *roms,void (*idle)(void)) {
         }
         if (missing != lastMissing) {
             DSPFillRect(0,0,DSP_WIDTH,DSP_HEIGHT,COLOUR_PAPER);
+            #ifdef RUNTIME
+            snprintf(line,sizeof(line),"ROMs are needed, in roms/%s beside the program :",machine);
+            #else
             snprintf(line,sizeof(line),"ROMs are needed, in " STG_ROMS "%s on the SD card :",machine);
+            #endif
             _Print(0,line,COLOUR_TITLE);LOG("%s",line);
             for (int i = 0;roms[i].name != NULL;i++) {
                 if (problems[i] == NULL) continue;

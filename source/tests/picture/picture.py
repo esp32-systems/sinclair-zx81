@@ -101,6 +101,15 @@ for mode,real in (("SLOW",65.3),("FAST",16.4)):
     m.Close()
     Check("BM3 takes {0:.1f} seconds in {1}, and {2} on a real one".format(took,mode,real),abs(took / real - 1) < 0.03,took)
 
+#       Turbo : the picture mustn't change, and a program has to be a lot quicker.
+r = Run("-type","p6*7\\n","-frames","700","-turbo","-speed","1")
+Check("The picture in turbo",r.text.startswith("42 ") and Different(Picture(r.shot),Text(r)) == 0,Different(Picture(r.shot),Text(r)))
+m = Timed(Program({ 10:"{SLOW}",**BENCHMARK }),"-turbo")
+m.link.Command("SPEED","1")
+first = m.Until(5);took = (m.Until(6) - first) / 3250000
+m.Close()
+Check("BM3 in SLOW takes {0:.1f} seconds in turbo".format(took),took < 20,took)
+
 #
 #       High resolution, by a program that has the ROM call it for the picture (by IX), and runs 32 NOPs for each line. Each line is
 #       207 T-states, without interrupts. It has the RAM at 4000 answer for I and R : a picture of random dots, at 6000.

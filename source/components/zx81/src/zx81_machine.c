@@ -52,6 +52,7 @@
 #define AFTER_VSYNC     (31)                                                        // Where in the 207 it goes on from, after a frame's sync
 #define ACKNOWLEDGED    (1)                                                         // How far into an interrupt it goes back to 0
 #define TURBO_MOST      (64)
+#define TURBO_AFTER     (3)                                                         // NMIs
 #define BLANK_TIME      (330 * ZX_LINE)                                             // Without a frame's sync, nothing is being shown.
 #define QS_BOARD        (0x8400)
 #define QS_SIZE         (0x400)
@@ -71,6 +72,8 @@ static int nextStart = 0,nextEnd = 0;                                           
 static int lastSync = 0;                                                            // When a program last made a frame's
 static bool isOver = false;                                                         // The television has gone back to the top
 static int holdFrom = 0,holdTo = 0;                                                 // The Z80 waits between these, in T-states of this run
+static int syncAt = 0,sinceSync = 0;                                                // The ULA's last sync, and the Z80's T-states since
+static int nmis = 0;                                                                // Since they were turned on
 static bool turbo = false;
 static int turboRate = 1,rate = 1,rest = 0;                                         // The Z80's T-states in each, now, and those over
 
@@ -175,7 +178,7 @@ static void KEEPINRAM(_Event)(int time) {
     _SetSync(true,false,time);
     zx.counter = (zx.counter + 1) & 7;
     if (!zx.isNMI) return;
-    z80.nmi = true;
+    z80.nmi = true;nmis++;
 }
 
 /**
@@ -246,6 +249,7 @@ static void KEEPINRAM(_Out)(uint16_t port,uint8_t data) {
     _StopVSync(time);
     if ((port & 2) == 0) zx.isNMI = false;
     if ((port & 1) == 0) zx.isNMI = true;
+    if (!wasNMI) nmis = 0;
     if (zx.isNMI != wasNMI) {
         z80.stop = true;
         if (zx.isNMI && zx.isHSync) z80.nmi = true;
@@ -304,11 +308,13 @@ int KEEPINRAM(Z80Execute)(int cycles) {
 
 /**
  * @brief      Turbo : a program can go faster, but what makes the picture can't. So it is faster while there are NMIs, when only the
- *             program runs, and when there has been no picture for a while, as in FAST.
+ *             program runs, and when there has been no picture for a while, as in FAST. The ROM times the first NMI, to see if this
+ *             is a ZX81, so it isn't at once.
  */
 static int KEEPINRAM(_Rate)(void) {
     if (!turbo) return 1;
-    return (zx.isNMI || (!zx.isVSync && at - lastSync > BLANK_TIME)) ? turboRate : 1;
+    const bool isFree = zx.isNMI ? nmis >= TURBO_AFTER : !zx.isVSync && at - lastSync > BLANK_TIME;
+    return isFree ? turboRate : 1;
 }
 
 // *******************************************************************************************
@@ -316,6 +322,16 @@ static int KEEPINRAM(_Rate)(void) {
 //                                         The machine
 //
 // *******************************************************************************************
+
+/**
+ * @brief      The NMIs have been turned off, in turbo, so the ROM is about to start the picture. That has to be where it would have been
+ *             at the usual speed, counting from the last NMI's sync.
+ */
+static void KEEPINRAM(_LastNMI)(void) {
+    const int length = SYNC_TO - SYNC_FROM;
+    const int should = syncAt + sinceSync - length * rate + length;                 // (It waited for the sync to end.)
+    if (should > at) { at = should;rest = 0; }
+}
 
 /**
  * @brief      Run until the television starts another frame.
@@ -334,18 +350,24 @@ void KEEPINRAM(ZXRunFrame)(bool draw) {
             const int start = zx.isHSync ? nextEnd - (SYNC_TO - SYNC_FROM) : nextStart;
             holdFrom = (start - at) * rate - rest;holdTo = holdFrom + (SYNC_TO - SYNC_FROM) * rate;
             const int late = (zx.isNMI && !zx.isHSync) ? 1 : 0;                     // It has to have come before an instruction's last T-state.
+            const bool wasNMI = zx.isNMI;
             const int ran = Z80Execute((next + late - at) * rate - rest);
             z80.elapsed = 0;
             if (ran == 0) return;                                                   // It was closed, in the debugger.
             rest += ran;at += rest / rate;rest %= rate;
+            sinceSync += ran;
+            if (now > 1 && wasNMI && !zx.isNMI) _LastNMI();
             if (z80.stop) TAPQuick();
         }
-        if (at >= next && next == _NextEvent()) _Event(next);                       // (Unless the Z80 has just changed it)
+        if (at >= next && next == _NextEvent()) {                                   // (Unless the Z80 has just changed it)
+            _Event(next);
+            if (zx.isHSync) { syncAt = next;sinceSync = (at - next) * rate + rest; }
+        }
     }
     const int length = at;
     VIDEndFrame(length);TAPFrame(length);AUDEndFrame(length);
     zx.before += length;at = 0;
-    zx.zero -= length;nextStart -= length;nextEnd -= length;lastSync -= length;
+    zx.zero -= length;nextStart -= length;nextEnd -= length;lastSync -= length;syncAt -= length;
     if (lastSync < -BLANK_TIME * 2) lastSync = -BLANK_TIME * 2;
     zx.frames++;
     JOYUpdate();KEYUpdate();PRNUpdate();
