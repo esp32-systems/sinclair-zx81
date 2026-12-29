@@ -59,37 +59,47 @@ r = Run("-load","CARD/a.p","-frames","900",files = { "a.p" : Program({ 10:"{FAST
 Check("but it is in a PAUSE",Different(Picture(r.shot),Text(r)) == 0 and r.text.startswith("FAST "),Different(Picture(r.shot),Text(r)))
 
 #
-#       Time : how long a frame is, and how many times a loop goes round in 10 seconds. (Those in FAST and SLOW were measured in MAME too.)
+#       Time. How long a frame is, against MAME 0.289, where it is 64155.3 T-states, and 54218.5 at 60Hz. This is 7 or 8 longer, as MAME's
+#       ULA doesn't start its line again at an interrupt, and the real one does : see hardware.md. So 10 are allowed.
 #
-COUNT = Program({ 5:"{IF}{PEEK}16507=0{THEN}{FAST}",10:"{LET}A=0",20:"{LET}A=A+1",30:"{POKE}16507,A-256*{INT}(A/256)",40:"{POKE}16508,{INT}(A/256)",50:"{GOTO}20" })
-def Counted(isFast,*options):
-    with tempfile.TemporaryDirectory() as card:
-        data = bytearray(COUNT)
-        data[16507 - 0x4009] = 0 if isFast else 1                                   # (Two bytes that the ROM doesn't use)
-        with open(card + "/a.p","wb") as f: f.write(data)
-        process = subprocess.Popen([ EMULATOR,"-storage",card,"-headless","-speed","0","-control",str(port),"-load",card + "/a.p" ] + list(options),
-                                   stdout = subprocess.DEVNULL,stderr = subprocess.DEVNULL,env = ENVIRONMENT)
+#       How fast a program is, against a real ZX81 : BM3 of Personal Computer World's benchmarks, which it printed as 65.3 seconds in SLOW
+#       and 16.4 in FAST. They were timed by hand, so 3% is allowed. (MAME's SLOW is 9% quicker, as its NMI holds up the Z80 for less.)
+#
+BENCHMARK = { 20:"{POKE}16507,5",30:"{LET}K=0",40:"{LET}K=K+1",45:"{LET}A=K/K*K+K-K",50:"{IF}K<1000{THEN}{GOTO}40",60:"{POKE}16507,6",70:"{GOTO}70" }
+class Timed:                                                                        # One that is run a frame at a time. 16507 isn't used by the ROM
+    def __init__(self,program,*options):
+        self.card = tempfile.TemporaryDirectory()
+        with open(self.card.name + "/a.p","wb") as f: f.write(program)
+        self.process = subprocess.Popen([ EMULATOR,"-storage",self.card.name,"-headless","-speed","1","-control",str(port),"-load",self.card.name + "/a.p" ]
+                                        + list(options),stdout = subprocess.DEVNULL,stderr = subprocess.DEVNULL,env = ENVIRONMENT)
         for i in range(50):
-            try: link = control.Link("tcp:localhost:{0}".format(port));break
+            try: self.link = control.Link("tcp:localhost:{0}".format(port));break
             except control.ControlError: time.sleep(0.1)
-        def Now():
-            link.Command("PAUSE")
-            return int(link.Command("PORTS").split()[9],16),int.from_bytes(bytes.fromhex(link.Command("PEEK","407B","2")),"little"),int(link.Command("STATUS").split()[2],16)
-        def Frames(n):
-            link.Command("RUN","{0:X}".format(n))
-            while int(link.Command("STATUS").split()[1],16): time.sleep(0.002)
-        link.Command("PAUSE");Frames(600)
-        first = Now();Frames(500);last = Now()
-        process.terminate();process.wait()
-    cycles,count,frames = [ b - a for a,b in zip(first,last) ]
-    return cycles / frames,count * 3250000 / cycles
+        self.link.Command("PAUSE");self.link.Command("SPEED","0")
+    def Frames(self,n):
+        self.link.Command("RUN","{0:X}".format(n))
+        while int(self.link.Command("STATUS").split()[1],16): time.sleep(0.0005)
+    def Now(self): return int(self.link.Command("PORTS").split()[9],16)
+    def Until(self,value):
+        for i in range(10000):
+            if int(self.link.Command("PEEK","407B","1"),16) == value: return self.Now()
+            self.Frames(1)
+        raise Exception("It never got there")
+    def Close(self):
+        self.process.terminate();self.process.wait();self.card.cleanup()
 
-for options,length in (([],310 * 207),([ "-60hz" ],262 * 207)):
-    frame,slow = Counted(False,*options)
-    print("        A frame is {0:.1f} T-states, and the loop goes round {1:.3f} times a second in SLOW".format(frame,slow))
-    Check("A frame is {0} T-states{1}".format(length," at 60Hz" if options else ""),abs(frame - length) < 1,frame)
-frame,fast = Counted(True)
-print("        In FAST it goes round {0:.3f} times a second".format(fast))
+for options,length in (([],64155.3),([ "-60hz" ],54218.5)):
+    m = Timed(Program(BENCHMARK),*options)
+    m.Until(5);first = m.Now();m.Frames(200)
+    frame = (m.Now() - first) / 200
+    m.Close()
+    Check("A frame is {0:.0f} T-states{1}, and {2} in MAME".format(frame," at 60Hz" if options else "",length),abs(frame - length) <= 10,frame)
+for mode,real in (("SLOW",65.3),("FAST",16.4)):
+    m = Timed(Program({ 10:"{" + mode + "}",**BENCHMARK }))
+    first = m.Until(5)
+    took = (m.Until(6) - first) / 3250000
+    m.Close()
+    Check("BM3 takes {0:.1f} seconds in {1}, and {2} on a real one".format(took,mode,real),abs(took / real - 1) < 0.03,took)
 
 #
 #       High resolution, by a program that has the ROM call it for the picture (by IX), and runs 32 NOPs for each line. Each line is

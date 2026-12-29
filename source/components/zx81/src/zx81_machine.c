@@ -21,7 +21,8 @@
 //      INT is wired to A6. So while interrupts are on, there is one as soon as R counts to where its bit 6 is clear, and the ROM uses
 //      that to make every line the same length. The ULA counts 207 T-states over and over. It sends sync from 16 to 32, and starts
 //      again from 0 when an interrupt is acknowledged. In SLOW mode its sync is an NMI too, which counts the lines with no picture,
-//      while the program runs. While NMI is low the Z80 waits, unless it has halted, so it always goes on at the same place in a line.
+//      while the program runs. NMI is wired to WAIT too, unless the Z80 has halted, so whatever it does next with memory or a port takes
+//      until the sync has ended. An NMI that comes in a HALT is then always taken at the same place in a line.
 //
 //      The sync that starts a frame is made by the program. IN from an even port starts it, if there are no NMIs. OUT to any port ends
 //      it. The ULA's count of lines is held at 0 meanwhile, and its 207 is held too, and goes on from 31. Programs that make high
@@ -50,8 +51,6 @@
 #define SYNC_TO         (32)
 #define AFTER_VSYNC     (31)                                                        // Where in the 207 it goes on from, after a frame's sync
 #define ACKNOWLEDGED    (1)                                                         // How far into an interrupt it goes back to 0
-#define NMI_TIME        (11)                                                        // T-states to take one,
-#define NMI_DONE        (25)                                                        // and when that ends, after the sync starts, if the Z80 waited
 #define TURBO_MOST      (64)
 #define BLANK_TIME      (330 * ZX_LINE)                                             // Without a frame's sync, nothing is being shown.
 #define QS_BOARD        (0x8400)
@@ -71,6 +70,7 @@ static int at = 0;                                                              
 static int nextStart = 0,nextEnd = 0;                                               // When the ULA's own sync next starts, and when this one ends
 static int lastSync = 0;                                                            // When a program last made a frame's
 static bool isOver = false;                                                         // The television has gone back to the top
+static int holdFrom = 0,holdTo = 0;                                                 // The Z80 waits between these, in T-states of this run
 static bool turbo = false;
 static int turboRate = 1,rate = 1,rest = 0;                                         // The Z80's T-states in each, now, and those over
 
@@ -176,8 +176,6 @@ static void KEEPINRAM(_Event)(int time) {
     zx.counter = (zx.counter + 1) & 7;
     if (!zx.isNMI) return;
     z80.nmi = true;
-    const int wait = time + NMI_DONE - NMI_TIME - at;
-    if (wait > 0) { at += wait;rest = 0; }
 }
 
 /**
@@ -264,8 +262,16 @@ static void KEEPINRAM(_Out)(uint16_t port,uint8_t data) {
 // *******************************************************************************************
 
 //
-//      Nothing holds it up, but each part of an instruction has its own T-states, so that a port is used at the right one.
+//      Each part of an instruction has its own T-states, so that a port is used at the right one, and each part waits.
 //
+
+/**
+ * @brief      NMI is low, or may be. The wait, for something that begins at a time in this run, and looks at WAIT so long afterwards.
+ */
+static inline int _Hold(int time,int looks) {
+    const int wait = holdTo - time - looks - 1;
+    return (time + looks < holdFrom || wait < 0) ? 0 : wait;
+}
 #define Z80_READ(a)             _Read(a)
 #define Z80_WRITE(a,d)          _Write(a,d)
 #define Z80_FETCH(a)            _Read(a)
@@ -274,11 +280,11 @@ static void KEEPINRAM(_Out)(uint16_t port,uint8_t data) {
 #define Z80_IN(p)               _In(p)
 #define Z80_OUT(p,d)            _Out(p,d)
 #define Z80_ACKNOWLEDGE()       _Acknowledge()
-#define Z80_CONTEND(t,a)        (0)
+#define Z80_CONTEND(t,a)        _Hold(t,1)
 #define Z80_CONTEND_IDLE(t,a,n) (0)
-#define Z80_CONTEND_PORT(t,p)   (0)
+#define Z80_CONTEND_PORT(t,p)   (Z80_IS_CONTENDED(p) ? _Hold(t,2) : 0)
 #define Z80_CONTEND_PORT_2(t,p) (0)
-#define Z80_IS_CONTENDED(a)     ((void)(a),false)
+#define Z80_IS_CONTENDED(a)     ((void)(a),zx.isNMI && !z80.halted)
 #define Z80_NAME                KEEPINRAM(_Execute)
 static int _Execute(int cycles);
 #include "z80_execute.h"
@@ -325,7 +331,10 @@ void KEEPINRAM(ZXRunFrame)(bool draw) {
         if (next > at) {
             const int now = _Rate();
             if (now != rate) { rate = now;rest = 0; }
-            const int ran = Z80Execute((next - at) * rate - rest);
+            const int start = zx.isHSync ? nextEnd - (SYNC_TO - SYNC_FROM) : nextStart;
+            holdFrom = (start - at) * rate - rest;holdTo = holdFrom + (SYNC_TO - SYNC_FROM) * rate;
+            const int late = (zx.isNMI && !zx.isHSync) ? 1 : 0;                     // It has to have come before an instruction's last T-state.
+            const int ran = Z80Execute((next + late - at) * rate - rest);
             z80.elapsed = 0;
             if (ran == 0) return;                                                   // It was closed, in the debugger.
             rest += ran;at += rest / rate;rest %= rate;

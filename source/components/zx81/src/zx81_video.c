@@ -41,8 +41,8 @@
 #define LEFT            ((DSP_WIDTH - VID_CELLS * 8 * SCALE) / 2 * DSP_BYTES_PER_PIXEL)
 #define LINE_DOTS       (2)                                                         // In a T-state
 #define FIRST_DOT       (58 * LINE_DOTS - 48)                                       // The display's left, from where the line's sync starts
-#define TOP_50HZ        (32)                                                        // and its first line, from the end of the frame's sync
-#define TOP_60HZ        (8)
+#define TOP_50HZ        (33)                                                        // and its first line, from the end of the frame's sync
+#define TOP_60HZ        (9)
 #define NEW_LINE        (180)                                                       // T-states since the last line started, for sync to start another,
 #define NO_SYNC         (ZX_LINE + 25)                                              // and for it to start without
 #define NEAR            (8)                                                         // Syncs this near to a line apart are a line apart
