@@ -138,13 +138,13 @@ dots:   ld      r,a             ; 9
         ds      32              ; 128
         ret     nz              ; 11
 """
-def HighResolution(source,picture,address):
+def HighResolution(source,picture,address,*options):
     program = Program({ 1:Assemble(source),10:"{RAND}{USR}16514" })
     program += bytes(address - 0x4009 - len(program)) + picture                     # (E_LINE is after it, so that it is loaded.)
     program = bytearray(program)
     end = 0x4009 + len(program)
     program[0x4014 - 0x4009:0x4016 - 0x4009] = end.to_bytes(2,"little")
-    return Run("-load","CARD/a.p","-frames","900",files = { "a.p" : bytes(program) })
+    return Run("-load","CARD/a.p","-frames","900",*options,files = { "a.p" : bytes(program) })
 
 def Found(r,picture):                                                               # Where on the display the picture is
     dots = [ "".join(map(str,row)) for row in Picture(r.shot) ]
@@ -159,4 +159,36 @@ r = HighResolution(HIRES,noise,0x6000)
 found = Found(r,noise)
 print("        WRX's picture is at {0}".format(found))
 Check("WRX high resolution : 192 lines of random dots",found is not None and found[2] == 0,found)
+
+#       The same, in 8K of RAM at 2000, which has to be copied there
+COPIED = HIRES.replace("        ld      ix,show\nwait:","        ld      hl,6000h\n        ld      de,2000h\n        ld      bc,6144\n        ldir\n        ld      ix,show\nwait:",1)
+r = HighResolution(COPIED.replace("ld      hl,6000h\n        ld      de,32","ld      hl,2000h\n        ld      de,32"),noise,0x6000,"-chars","8K RAM")
+found = Found(r,noise)
+Check("The same in 8K of RAM at 2000",found is not None and found[2] == 0,found)
+
+#
+#       Character boards. Random characters are copied to the board, and every code printed.
+#
+def Board(name,address,i,used):
+    code = Assemble("ld hl,6000h\nld de,{0}\nld bc,1024\nldir\nld a,{1}\nld i,a\nret\n".format(address,i))
+    program = Program({ 1:code,10:"{RAND}{USR}16514",20:"{FOR}I=0{TO}63",30:"{PRINT}{CHR$}I;{CHR$}(I+128);",40:"{NEXT}I",50:"{GOTO}50" })
+    font = noise[:1024]
+    program = bytearray(program + bytes(0x6000 - 0x4009 - len(program)) + font)
+    program[0x4014 - 0x4009:0x4016 - 0x4009] = (0x4009 + len(program)).to_bytes(2,"little")
+    r = Run("-load","CARD/a.p","-chars",name,"-frames","900",files = { "a.p" : bytes(program) })
+    expected = Text(r,font)
+    if used == 128:                                                                 # Inverse ones have their own
+        both = [ Text(r,font[:512]),Text(r,font[512:]) ]
+        at = r.dump[0x400C] | (r.dump[0x400D] << 8)
+        for row in range(24):
+            at += 1;x = 0
+            while r.dump[at] != 0x76:
+                n = r.dump[at] >> 7
+                for y in range(8): expected[TOP + row * 8 + y][LEFT + x * 8:LEFT + x * 8 + 8] = both[n][TOP + row * 8 + y][LEFT + x * 8:LEFT + x * 8 + 8]
+                at += 1;x += 1
+    wrong = Different(Picture(r.shot),expected)
+    Check("A board with {0} characters : {1}".format(used,name),wrong == 0,wrong)
+Board("64",0x2000,0x20,64)
+Board("chr$128",0x2000,0x21,128)
+Board("qs",0x8400,0x1E,128)
 program.Finish()

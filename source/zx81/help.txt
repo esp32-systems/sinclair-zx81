@@ -3,7 +3,7 @@ Options :
   -tape <path>     a tape on the storage
   -rom <name>      3rd, 2nd or 1st (the editions of BASIC), h4th or tree4th
   -ram <size>      1K, 2K, 16K, 32K or 48K
-  -chars <name>    none, "8K RAM", chr$128 or qs : a board for characters
+  -chars <name>    none, "8K RAM", or a board for characters : 64, chr$128 or qs
   -60hz            for a television with 60 pictures a second
   -inverse         white on black
   -joystick <keys> none, cursor, qaop, or five keys : left, right, up, down and fire. _ is SPACE, ^ is NEWLINE

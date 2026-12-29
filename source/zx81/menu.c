@@ -217,7 +217,7 @@ static const ITEM items[] = {
     { "Reset button",NULL,NULL,_PressReset },
     { "ROM",_ROM,_ChangeROM,NULL },
     { "RAM",_RAM,_ChangeRAM,NULL },
-    { "Character board",_Chars,_ChangeChars,NULL },
+    { "At 8192",_Chars,_ChangeChars,NULL },
     { "Made for a television of",_Television,_ChangeTelevision,NULL },
     { "Picture",_Inverse,_ChangeInverse,NULL },
     { NULL,NULL,NULL,NULL },

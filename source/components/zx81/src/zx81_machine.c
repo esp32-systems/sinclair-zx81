@@ -35,8 +35,10 @@
 //      display file. With 32K or 48K there is RAM at 8000, and programs can run in it : on a real one that needs a small change, which
 //      most big memories came with. With 48K, C000 is RAM, but opcodes there are still from 4000.
 //
-//      The character boards : CHARS_RAM is 8K at 2000, that I can be set to. CHARS_128 is that, and if bit 0 of I is set, inverse
-//      characters have their own 64. (The ULA still inverts them.) CHARS_QS is 1K at 8400, for all 128, used once it is written to.
+//      What can be at 2000 : CHARS_NONE is 8K of RAM. The ULA only puts a character's address on the ROM's own lines, so this RAM gets I
+//      and R, and is for WRX too. CHARS_64 is a board that has its own circuits, so that I can be set to characters in that RAM. CHARS_128
+//      is the same, and if bit 0 of I is set, inverse characters have their own 64. (The ULA still inverts them.) CHARS_QS is 1K at 8400,
+//      for all 128, used once it is written to.
 //
 
 #include <stdlib.h>
@@ -101,7 +103,7 @@ static void _Map(void) {
         if (b >= 2) _SetBlock(i,zx.ram + (isSmall ? 2 : b) * ZX_BLOCK,mask,true); else _SetBlock(i,zx.rom,0x1FFF,false);
     }
     chars = nextChars;isBoardUsed = false;
-    if (chars == CHARS_RAM || chars == CHARS_128) _SetBlock(1,zx.ram + ZX_BLOCK,0x1FFF,true);
+    if (chars == CHARS_NONE || chars == CHARS_64 || chars == CHARS_128) _SetBlock(1,zx.ram + ZX_BLOCK,0x1FFF,true);
     canRunHigh = nextRAM >= RAM_32K;
     for (int i = 4;i < 8;i++) if (nextRAM >= (i < 6 ? RAM_32K : RAM_48K)) _SetBlock(i,zx.ram + i * ZX_BLOCK,0x1FFF,true);
 }
@@ -129,7 +131,7 @@ static uint8_t KEEPINRAM(_RunDisplay)(uint16_t a,uint8_t r,int time) {
     const uint8_t c = _Read(a & 0x7FFF);
     if (c & 0x40) return c;
     uint8_t dots;
-    if (z80.i & 0x40) dots = _Read((z80.i << 8) | r);                               // WRX
+    if ((z80.i & 0x40) || (chars == CHARS_NONE && (z80.i & 0x20))) dots = _Read((z80.i << 8) | r);                               // WRX
     else {
         const bool isBoard = chars == CHARS_QS && isBoardUsed;
         int n = c & 0x3F;
@@ -395,7 +397,7 @@ bool ZXInitialise(void) {
 }
 
 static const char *ramNames[ZX_RAMS] = { "1K","2K","16K","32K","48K" };
-static const char *charsNames[ZX_CHARS] = { "None","8K RAM","CHR$128","QS" };
+static const char *charsNames[ZX_CHARS] = { "None","8K RAM","64","CHR$128","QS" };
 const char *ZXRAMName(int size) { return ramNames[size]; }
 const char *ZXCharsName(int how) { return charsNames[how]; }
 void ZXSetROM(int rom) { nextROM = (rom < 0 || rom >= ZX_ROMS) ? 0 : rom; }
