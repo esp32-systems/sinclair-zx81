@@ -30,7 +30,9 @@ A box is ticked once it is done and has been tried.
 - [x] Those that fail compared with MAME
 - [x] Windows, with Wine
 - [x] It builds for the board, in under 2MB
-- [ ] The board
+- [ ] The board : part of the list is done, and `../validation.md` has it
+- [ ] The whole collection, played with keys at random
+- [ ] The whole collection again, with checks on the emulator's memory
 - [x] The documents
 
 ## Put off till later

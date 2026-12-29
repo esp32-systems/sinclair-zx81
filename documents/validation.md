@@ -1,10 +1,10 @@
 # What it was checked with
 
-On 29th December 2026, on the PC. **It hasn't been run on the board.** Pictures were looked at.
+On 29th December 2026, on the PC, and for part of an evening on the board. Pictures were looked at.
 
 ## The tests
 
-`development/tests.md` says how to run them. All pass : 29 of tapes, 26 of the machine, and 17 of the picture.
+`development/tests.md` says how to run them. All pass : 29 of tapes, 36 of the machine, and 17 of the picture.
 
 | | |
 | --- | --- |
@@ -18,6 +18,21 @@ On 29th December 2026, on the PC. **It hasn't been run on the board.** Pictures 
 | ZonX | An A is 440Hz |
 | ZX Printer | `LPRINT` and `COPY`, and what is on the paper |
 | The Forths | `6 7 * .` gives 42 in both. No more than that was tried |
+
+## On the board
+
+The Olimex ESP32-P4-PC, with its display at 60Hz. It was needed for something else before all of it was done.
+
+| | |
+| --- | --- |
+| Starting | It says which ROM is missing, and starts by itself when it is there. A program begins about 1 second after it is chosen |
+| Speed | 50.6 frames a second, all drawn and none late. The sound never ran out. A third of core 0. The longest frame was 6.9ms, in high resolution, and there are 20 |
+| `PRINT 6*7` | 42, typed through the cable |
+| BM3 in SLOW | 65.82 seconds by a clock outside, with the time that the cable takes |
+| Tapes | A program loaded fast and with its real waves, with the stripes. `SAVE` wrote a file, which loaded after a reset |
+| WRX, ZonX, printer | The rings are right, the A is about 439Hz, and the paper is the same as the PC's |
+| Menu | The files that can't be used are grey and last. The settings were there after the board was reset. A quick tap of Scroll Lock works both ways |
+| Programs | The title screens of Rocket Man, Booster, Rock Crush, Mandelbrot Sets and Hi-Res Invaders are right. **No game was played there** |
 
 ## Time
 
@@ -61,7 +76,7 @@ One in seven of the games, one in fourteen of the applications, and 42 more chos
 
 ## Not checked
 
-- **The board.**
+- **On the board** : a game in play, a USB keyboard's or gamepad's every key, CHR$128, turbo, 48K, the television at 60Hz, a display at 50Hz, the buzz, and F7, Ctrl-F12, Ctrl-Escape and Shift-Pause.
 - A real ZX81, by anybody here.
 - Loaders of a program's own, as there are no tapes with one here.
 - How it sounds. The ZonX's pitch was measured, and nobody listened to it or to the buzz. No program for the ZonX was tried.

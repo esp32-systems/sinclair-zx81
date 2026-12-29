@@ -1,6 +1,6 @@
 # Where it has got to
 
-**It works on the PC, on Linux, and the Windows version with Wine. It builds for the board, and hasn't been run there** (29th December 2026).
+**It works on the PC, on Linux, and the Windows version with Wine. It runs on the board, where part of the list has been tried** (29th December 2026).
 
 For whoever picks this up. Read it first, then `plans.md`, and `../todo.md` for what is left.
 

@@ -10,6 +10,7 @@ They need `build/zx81` and a ROM of BASIC in `build/roms/sinclair-zx81`. Most wa
 | `python3 source/tests/machine/machine.py [port]` | Worked out | BASIC with each ROM and memory, all the keys, joysticks, the ZonX's pitch, the printer, and that quick taps of the debugger's and the menu's keys work. 36 checks, a minute |
 | `python3 source/tests/picture/picture.py [port]` | The ROM's characters, MAME's frame, a magazine's times | Every dot of BASIC's picture, FAST and SLOW, how long a frame is, how fast a program is, turbo, WRX, and the character boards. 17 checks, a minute |
 | `python3 source/tests/programs/programs.py <list> <directory> <pictures> [-keys]` | Looking at them | Your own programs, many at once, with their pictures put on sheets, and which keys they answer. Its heading has the list's layout |
+| `make -C source/tests/programs`, then `python3 source/tests/programs/play.py <directory> <results>` | Looking at them | Plays every `.p` file in a directory. It answers what they ask, presses keys at random, and looks for something that follows a key. It carries on from where it was stopped, and puts pictures on sheets. With `-checked` it looks for faults in the emulator's use of memory. The headings of `play.py` and `play.c` have the rest. An hour for 1461 programs, with 10 at once |
 
 `python3 source/tests/board.py <directory>` makes programs for trying it on the board.
 

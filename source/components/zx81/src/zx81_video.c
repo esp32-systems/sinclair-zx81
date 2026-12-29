@@ -58,7 +58,7 @@ typedef struct {
 
 static bool isDrawn = false;                                                        // This frame is
 static volatile bool redraw = true;                                                 // All of it
-static bool isInverse = false,wasInverse = false;                                   // White on black
+static bool isInverse = false;                                                      // White on black
 static uint8_t (*picture)[VID_CELLS];                                               // This frame, so far
 static ZXLINE *seen;                                                                // What was last queued
 static int lineStart = 0,line = 0;                                                  // Where the television is : when its line started, and which it is
