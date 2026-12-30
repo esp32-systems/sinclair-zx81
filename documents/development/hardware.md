@@ -47,6 +47,7 @@ BM3's loop in FAST takes the same here as in MAME, to one part in a thousand.
 ## Memory
 
 - 1K and 2K are there again and again, from 4000 to 7FFF. The display file is run 32K above where it is. (N, W)
+- With 16K, what is written at C000 goes to 4000 too. Platinen Editor loses its stack by it. MAME 0.289 has nothing at C000 for data, which was seen by writing there, so it differs. **It wasn't tried on a real one.**
 - With 32K or 48K, programs can run from 8000 to BFFF if M1 is looked at, as the change to most such memories did. (W)
 
 ## Ports

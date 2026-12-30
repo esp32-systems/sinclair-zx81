@@ -18,7 +18,7 @@
 #
 #       -list has a file on each line, and perhaps options for play after a tab : only those are played. Two of the options are play.py's : "-fast 1"
 #       has it loaded in FAST, and "-goto 45" starts it there. -checked uses the build that
-#       looks for faults in the emulator's use of memory. -sheets only draws : three pictures of each program, which are soon after it
+#       looks for faults in the emulator's use of memory, and compares nothing, as that takes it a minute a program. -sheets only draws : three pictures of each program, which are soon after it
 #       started, a moment of play with nothing held, and the same moment with a key held. What the key changed is red.
 #
 #       A program that stops for want of memory is tried again with 32K, and one that points I at 2000-3FFF with something there.
@@ -95,6 +95,7 @@ def One(job):
     base = shlex.split(options)
     if frames: base += [ "-frames",frames ]
     if seed: base += [ "-seed",seed ]
+    if isChecked: base += [ "-plain","1" ]
     d = Play(ROOT,name,result,base)
     tries = []
     if "fault" not in d and "refused" not in d and not options:

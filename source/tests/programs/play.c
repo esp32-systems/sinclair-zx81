@@ -9,7 +9,7 @@
 // *******************************************************************************************
 // *******************************************************************************************
 //
-//      play <directory> <file in it> <pictures> [-ram <n>] [-chars <n>] [-top <page>] [-seed <n>] [-frames <n>] [-keys <keys>] [-first <text>] [-plain 1] [-late 1]
+//      play <directory> <file in it> <pictures> [-ram <n>] [-chars <n>] [-top <page>] [-seed <n>] [-frames <n>] [-keys <keys>] [-first <text>] [-type <text>] [-plain 1] [-late 1]
 //
 //      The machine's own parts are linked in, without a window or any time, so it goes as fast as it can, and does the same thing each
 //      time for the same seed, which is made from the file's name. play.py runs this for a whole directory of programs.
@@ -29,9 +29,9 @@
 //      the same moment with nothing held, one key, and another. What it found goes to stdout, as lines of a name and a value.
 //
 //      -top raises RAMTOP to that page before LOAD, for programs that need more than 16K. -keys are the only ones to press. -first is
-//      typed before any others, with \n for NEWLINE and ~ to wait a second. With -plain nothing is
-//      compared, so it is quicker. -late keeps the pictures of the last
-//      proof, not the first, for a game whose menu looked like play.
+//      pressed before any others, with \n for NEWLINE and ~ to wait a second. -type is typed before that, as the emulator's -type is : it is
+//      for changing a program that says it must be. With -plain nothing is compared, so it is quicker. -late keeps the pictures of the
+//      last proof, not the first, for a game whose menu looked like play.
 //
 
 #define _GNU_SOURCE
@@ -511,7 +511,7 @@ static void _Measure(int *black,int *outside) {
 
 int main(int argc,char *argv[]) {
     int most = 9000,ram = RAM_16K,chars = CHARS_ROM,top = 0;
-    const char *first = NULL;
+    const char *first = NULL,*typed = NULL;
     uint32_t extra = 0;
     if (argc < 4) return 2;
     directory = argv[1];
@@ -524,6 +524,7 @@ int main(int argc,char *argv[]) {
         if (strcmp(o,"-frames") == 0) most = atoi(v);
         if (strcmp(o,"-keys") == 0) only = v;
         if (strcmp(o,"-first") == 0) first = v;
+        if (strcmp(o,"-type") == 0) typed = v;
         if (strcmp(o,"-plain") == 0) isPlain = atoi(v) != 0;
         if (strcmp(o,"-late") == 0) isLate = atoi(v) != 0;
     }
@@ -557,6 +558,7 @@ int main(int argc,char *argv[]) {
     hasCode = ZXPeek(0x4081) == 0xEA && (ZXPeek(0x4082) >= 0x40 || _Word(0x407F) > 60);
     if (hasCode && callsCode) weights[' '] = 1;                                     // Otherwise it is BREAK
     _KeysInListing();_FindStarts();
+    if (typed != NULL) _TypeOut(typed);
     if (first != NULL) {
         for (const char *p = first;*p != '\0';p++) {
             if (*p == '~') { _Run(50);continue; }

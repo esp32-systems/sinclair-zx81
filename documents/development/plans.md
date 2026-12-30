@@ -31,8 +31,8 @@ A box is ticked once it is done and has been tried.
 - [x] Windows, with Wine
 - [x] It builds for the board, in under 2MB
 - [x] The board
-- [ ] The whole collection, played with keys at random
-- [ ] The whole collection again, with checks on the emulator's memory
+- [x] The whole collection, played with keys at random
+- [x] The whole collection again, with checks on the emulator's memory
 - [x] The documents
 
 ## Put off till later

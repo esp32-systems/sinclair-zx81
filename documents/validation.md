@@ -1,10 +1,10 @@
 # What it was checked with
 
-On 29th December 2026, on the PC, and on the board. Pictures were looked at.
+On 29th and 30th December 2026, on the PC, and on the board. Pictures were looked at.
 
 ## The tests
 
-`development/tests.md` says how to run them. All pass : 30 of tapes, 36 of the machine, and 18 of the picture.
+`development/tests.md` says how to run them. All pass : 30 of tapes, 35 of the machine, and 19 of the picture.
 
 | | |
 | --- | --- |
@@ -44,37 +44,73 @@ The Olimex ESP32-P4-PC, with its display at 60Hz, and at 50Hz to see how fast it
 | BM3 in SLOW | 64.2 seconds | 65.3 on a real one, by Personal Computer World |
 | BM3 in FAST | 16.0 seconds | 16.4 on a real one |
 
-## Every program in the collection
+## The whole collection, played
 
-The TOSEC collection of 2012 has 1398 `.p` files. Each was loaded, run for 70 seconds with a few keys, and closed. None crashed the emulator or hung it. Three were refused, as they aren't programs. **This says nothing about whether they work** : nobody looked at them.
+The TOSEC collection of 2012, with its programs in parts : 1461 `.p` files. `play.py` loaded each, answered what it asked, and pressed keys at random for three minutes of the ZX81's time, with the same keys if it is run again. Then the 966 that weren't clearly in play had about seven minutes. To see whether a key does anything, it runs on from one moment with a key held, and from the same moment without. It put pictures of each on sheets, and **every sheet was looked at**, and the classes put right by eye. About 60 had another go by hand, after reading the listing.
 
-## 221 programs, looked at
-
-One in seven of the games, one in fourteen of the applications, and 42 more chosen as they are hard : pseudo and WRX high resolution, characters of their own, 1K, and machine code. Each was given the keys that it asked for, as well as could be told, and its picture was looked at. Then 12 keys were each held, from the same moment, to see if anything changed.
-
-- **All 221 have a picture, or a reason for none.**
-- **180 answered a key.** That means that something was listening. In about 30 of them it was BASIC, as the program had ended, stopped with a report, or been left by a wrong key. In many others it was a question, such as "HOW MANY PLAYERS?".
-- 41 didn't. Most were busy drawing or working something out, or show a picture and nothing else, or wanted another key.
-
-**Seen in play**, with something moving, or a move being made : 3D Defender, 3D Highway Race, Alien Attack, Ambulance, Asteroids, Avoid, Backgammon, Battlestar Galactica, Bipods, Bomb Squad, Booster, Bowling, City Patrol, Curse of the Aztec Tomb, Dan's Revenge, Digger, Double Inversion, Ferry, Frogger, Frustration, Ghost Hunt, Grand Prix, Guus Flater, Hi-Res Invaders, Krazy Kong, Laser Duel, Martian Cricket, Meteor, Micro Mouse Goes De-Bugging, Minesweeper, Night Gunner, Pacman, Panzer Schlacht, Pongy, Rock Crush, Rocket Man, Sabotage, Sea War, Slurpslurfmonster, Space Pirate, Starfight, Tic Tac Toe, Trace, Treibjagd, Zombies (both). None was played for long, or listened to.
-
-**High resolution that is right** : Bi-Plot, Black Jack, Booster, Dan's Revenge, Forty Niner, Guus Flater, High Resolution Graphics, Hi-Res Invaders, Julia Sets, Macro-Life (both), Mandelbrot Sets, Micro Mouse Goes De-Bugging, Rock Crush, Rocket Man, Slurpslurfmonster, Spacetravel Hi-Res, Spirograph, SRAM Hi-Res Extended BASIC's demonstration, Starfight, WRX Demo, ZX-81 Sinusoide.
-
-### Those that don't work, or stop with an error
-
-| | |
+| | Programs |
 | --- | --- |
-| `ZZZ-UNK-chess` | It crashes. It has the same program as a Chess that works, but was saved in SLOW. MAME only gets back to BASIC with it |
-| ZX-Chess II `[a]` | It saves itself, and then the display is blank. The other copy works |
-| ZX Scramble, Hi-Res Word Processor, Music Plus, ZX-81 High-Resolution Graphics v1.0 | They stop with C/2, C/1, 3/210 and 2/14. MAME says the same |
-| Breakout (Vinsoft), Artist, Renumber | They end at once |
-| ZX-81 Video-Index `[b]` | Blank. It is a bad copy. MAME gave no picture to compare |
-| Hi-Res Typewriter | It says that RAMTOP has to be changed first. That wasn't tried. ZX-Paint and 3D Fractals v2.0 stop with 4, no more memory, for the same reason, and do work when it has been, with 32K or 48K : `usage.md` says how |
-| Catalogue, High Resolution Sound Analysis, Special Load Break Routine, Monster Mine `[a]` | They listen to a tape, or SAVE themselves, so there are stripes or nothing |
+| **In play** : something moves, or a score or a picture changes, with the keys | 546 |
+| **In play, by answering** : adventures, boards, quizzes, and games of numbers that go on to the next turn | 196 |
+| It answers, but only a question or a menu was reached, or it is a tool | 354 |
+| It runs, and only BREAK, or nothing much, changes it : drawings, clocks, sums | 126 |
+| It runs, and no key was seen to do anything | 14 |
+| It waits for another tape, so there are stripes | 22 |
+| It stopped with a report. Many had finished | 114 |
+| It did NEW, or the ROM started again. Most are tools that put themselves above RAMTOP | 50 |
+| Blank | 34 |
+| Striped | 2 |
+| Refused, as they aren't programs : `ZZZ-UNK-karset1`, 2 and 4 | 3 |
+
+"In play" is that much and no more. None was played to its end, or by somebody trying to win, or listened to. The line between the second and third is a person's, from three small pictures, and some are sure to be on the wrong side of it.
+
+**The emulator never crashed or hung.**
+
+### With checks on the emulator's memory
+
+All 1461 were run again with `-fsanitize=address,undefined`, for two minutes of the ZX81's time each, with random keys. **Every one has a result, and there were no faults.** 145 of them ended sooner, as they had stopped or done NEW again and again, and the 3 were refused. A fault put in on purpose was found.
+
+This was shorter than the first, and didn't compare keys. It covers the machine, the picture, tapes and keys, and not the menu, the debugger, the window, or anything that is only on the board.
 
 ### Compared with MAME
 
-22 that were blank, striped or stopped were run in MAME 0.289 as well. 10 had the same picture or report. In 6 one had got further, or been given its keys at another moment. 4 were saving or loading, and had stripes in MAME. MAME gave no picture for one, and `ZZZ-UNK-chess` is above.
+233 programs were run in MAME 0.289 as well : all that stopped, did NEW, or were blank or striped, and others that looked wrong. **Those that stop with a report do the same in MAME**, or had only been given their keys at another moment. The one that doesn't is XTender System Information, which times the machine : 6/40 there, and 9/99 here. Those that begin with SAVE have stripes in MAME, as it takes the time to save, and this does it at once.
+
+It found one fault, which is mended :
+
+- **Defenda's picture rolled.** It sends 363 lines, and more than 340 were taken for no picture at all. Now a frame can have 380, or 320 at 60Hz, and `picture.py` tests it.
+
+Where they still differ, it isn't thought to be a fault here :
+
+| | |
+| --- | --- |
+| Platinen Editor, Graphics Toolkit Demo, ZX Bug (both), Hammurabi `[a]`, `ZZZ-UNK-hires-dr` and `tic-tac` | With 16K, a ZX81 has the same RAM again at C000, and MAME has nothing there. Platinen Editor clears that, and with it its own stack. It works with 48K, and so does the Demo as far as MAME gets |
+| Mazogs (19xx)(-) | Its file is damaged : the display has no ends of lines. Another copy works |
+| Hi-Res Line Editor 2 | It has to be started with `GOTO 9000`, which sets up its memory. Then it works |
+| Missile Command `[a]`, `ZZZ-UNK-huntmc`, ZX-81 Toolkit `[64K]` | Wrong in both, but not in the same way. The last wants 64K |
+
+**High resolution that is right** : Bi-Plot, Black Jack, Booster, Dan's Revenge, Forty Niner, Guus Flater, High Resolution Graphics, Hi-Res Invaders, Julia Sets, Macro-Life (both), Mandelbrot Sets, Micro Mouse Goes De-Bugging, Rock Crush, Rocket Man, Slurpslurfmonster, Spacetravel Hi-Res, Spirograph, SRAM Hi-Res Extended BASIC's demonstration, Starfight, WRX Demo, ZX-81 Sinusoide.
+
+### Those that don't work
+
+| | |
+| --- | --- |
+| Adventure A, Adventure D (both), `ZZZ-UNK-chess` | They crash as they are. They use IX, and were saved in SLOW, which needs it. They work if they were saved in FAST |
+| Adventure C `[a2]`, Chess `[a]` | Their listings say to delete a line and use FAST. That was tried, and they still crash. Other copies work |
+| ZX-Chess II `[a]`, 3D-Mover, ZX-81 Video-Index `[b]`, Extended Basic Level 2 Demo `[a]` | Blank here. MAME has no picture for them either, or is still saving |
+| Raiders, Bomber, Tempest | Their listings say which lines to delete first. After that the first two were in play, and Tempest shows its titles |
+| Hi-Res Word Processor, Pit, ZX-81 High-Resolution Graphics v1.0 | They stop with C/1, C/6912 and 2/14. MAME does too with the first two, and the third needs a key first |
+| Battlestar Galactica (Zwerschke), Zonk, Dice | They were saved without their variables, and stop with 2 |
+| Boliden (de) | Line 1100 is damaged |
+| ZX-Paint, 3D Fractals v2.0, Hi-Res Typewriter, Coral Basic | RAMTOP has to be moved first : `usage.md` |
+| SSS, ST, EN, RCDATA and others in parts | They are data for another part |
+
+### Not followed up
+
+- The 354 that got no further than a question, a menu or a tool, but for about 60.
+- Trojan Dragon, Munchy and `ZZZ-UNK-qs-defen`, which ought to play, weren't got past their menus or instructions with certainty.
+- Why Adventure C `[a2]` and Chess `[a]` still crash. Whether MAME does with the same changes wasn't tried.
+- Casino Quickpoor wants RAM at 8704, and wasn't tried with it.
 
 ## Not checked
 
