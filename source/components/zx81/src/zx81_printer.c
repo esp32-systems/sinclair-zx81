@@ -32,7 +32,7 @@
 #ifdef RUNTIME
 #define FILE_NAME       "/printer.pbm"
 #else
-#define FILE_NAME       "/sinclair-zx81/printer.pbm"
+#define FILE_NAME       "/software/sinclair-zx81/printer.pbm"
 #endif
 
 enum { P_READY = 0x01,P_STOP = 0x04,P_NONE = 0x40,P_PAPER = 0x80 };

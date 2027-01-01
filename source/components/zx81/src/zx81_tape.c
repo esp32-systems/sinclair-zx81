@@ -43,7 +43,7 @@
 #ifdef RUNTIME
 #define HOME            "/"
 #else
-#define HOME            "/sinclair-zx81/"
+#define HOME            "/software/sinclair-zx81/"
 #endif
 #define HEADER          (10)                                                        // A .tzx's
 #define MILLISECOND     (3500)                                                      // A .tzx is in a Spectrum's T-states,

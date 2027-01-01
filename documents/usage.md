@@ -92,7 +92,7 @@ With "Tapes" at "Fast", what the ROM loads goes straight in. At "Real" it takes 
 
 ## The menu
 
-What you choose is kept in `zx81.cfg`, which on the board is in `/sinclair-zx81` on the SD card. The ROM, the RAM, what is at 8192 and the television change at the next restart.
+What you choose is kept in `zx81.cfg`, which on the board is in `/software/sinclair-zx81` on the SD card. The ROM, the RAM, what is at 8192 and the television change at the next restart.
 
 - **At 8192** : a ZX81 has nothing there but its ROM again. "8K RAM" is for high resolution. "64", "CHR$128" and "QS" are boards that let a program have its own characters.
 - **Made for a television of** 50Hz or 60Hz : a ZX81 has a wire inside that says which.
@@ -103,7 +103,7 @@ What you choose is kept in `zx81.cfg`, which on the board is in `/sinclair-zx81`
 
 ## The printer
 
-What `LPRINT`, `LLIST` and `COPY` print is a picture, `printer.pbm`, on the storage (on the board, in `/sinclair-zx81`). It has all that was printed since the emulator started.
+What `LPRINT`, `LLIST` and `COPY` print is a picture, `printer.pbm`, on the storage (on the board, in `/software/sinclair-zx81`). It has all that was printed since the emulator started.
 
 ## The debugger
 

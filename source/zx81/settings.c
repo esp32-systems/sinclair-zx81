@@ -29,8 +29,8 @@
 #define DIRECTORY       "/"
 #define FILE_NAME       "/zx81.cfg"
 #else
-#define DIRECTORY       "/sinclair-zx81"
-#define FILE_NAME       "/sinclair-zx81/zx81.cfg"                                        // The rest of the card is for other things.
+#define DIRECTORY       "/software/sinclair-zx81"
+#define FILE_NAME       "/software/sinclair-zx81/zx81.cfg"                          // The rest of the card is for other things.
 #endif
 #define FILE_SIZE       (2048)                                                      // The most that is read
 #define USUAL_VOLUME    (70)
@@ -154,7 +154,7 @@ bool SETSave(void) {
     if (TAPWhere()[0] != '\0') size += snprintf(data + size,sizeof(data) - size,"tape %s\n",TAPWhere());
     if (tryNext) size += snprintf(data + size,sizeof(data) - size,"trydisplay 1\n");
     if (size >= (int)sizeof(data)) return false;
-    if (STGIsAvailable()) FSCreateDirectory(DIRECTORY);                             // A new card hasn't got it.
+    if (STGIsAvailable()) FSCreateDirectory("/software"),FSCreateDirectory(DIRECTORY); // A new card hasn't got it.
     int32_t h = STGIsAvailable() ? FSOpenMode(FILE_NAME,FSMODE_WRITE | FSMODE_CREATE) : -1;
     if (h < 0) return false;
     bool ok = FSWrite(h,data,size) == size;
