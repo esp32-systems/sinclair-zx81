@@ -155,7 +155,7 @@ with tempfile.TemporaryDirectory() as card:
         time.sleep(0.1)
         return Count() == before
     def PC(): return int(link.Command("REGS").split()[7],16)
-    SCROLL,PRINT,ESCAPE,F5,F7,F12,M = 0x47,0x46,0x29,0x3E,0x40,0x45,0x10
+    SCROLL,F11,ESCAPE,F5,F7,F12,M = 0x47,0x44,0x29,0x3E,0x40,0x45,0x10
     link.Command("SPEED","1");link.Command("RESUME")
     wrong = [] if not IsStopped() else [ "at the start" ]
     for i in range(10):
@@ -192,10 +192,10 @@ with tempfile.TemporaryDirectory() as card:
     Check("Nine quick taps of F7 are nine steps",PC() == 0x5809,hex(PC()))
     link.Command("SETREG","PC","6000")
     Tap(F5)
-    Tap(PRINT)
+    Tap(F11,modifiers = 1)
     isOpen = IsStopped()
-    Tap(SCROLL);Tap(PRINT)
-    Check("A quick tap of Print Screen opens the menu and another closes it, and Scroll Lock in it does nothing",isOpen and not IsStopped())
+    Tap(SCROLL);Tap(F11,modifiers = 1)
+    Check("A quick tap of Ctrl-F11 opens the menu and another closes it, and Scroll Lock in it does nothing",isOpen and not IsStopped())
     Tap(F12,modifiers = 1);time.sleep(0.05)
     isTurbo = link.Command("TURBO")
     Tap(F12,modifiers = 1);time.sleep(0.05)

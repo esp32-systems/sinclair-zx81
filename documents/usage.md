@@ -47,7 +47,7 @@ It needs a C compiler, CMake and SDL3. `build/zx81 --help` lists the options.
 | `, . ; ' / - =` | Those signs, and the ones above them with Shift, if a ZX81 has them |
 | `[` and `]` | Brackets, ( and ) |
 | The numeric pad | A joystick : 8 4 6 2, and 0 or `.` to fire |
-| Print Screen | The menu |
+| Ctrl-F11 | The menu |
 | Scroll Lock | The debugger |
 | Ctrl-F12 | Turbo |
 | Ctrl-Escape | Restart, as if it was turned off and on |
@@ -123,7 +123,7 @@ What `LPRINT`, `LLIST` and `COPY` print is a picture, `printer.pbm`, on the stor
 
 ## Controlling it from the PC
 
-`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. `control.md` has it all.
+`source/scripts/control.py` controls the emulator from a PC while it runs : the board, over its USB-C cable, or with `-r` the PC version, if that was started with `-control`. In the Windows and Linux downloads it is beside the emulator, as `control.py`, and needs Python 3. `control.md` has it all.
 
 ```
 control.py try game.p         send it, and start it

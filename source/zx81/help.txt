@@ -22,7 +22,7 @@ Options :
   -typeat <n>      type it at this frame, not when it seems ready
   -debug           start in the debugger
 
-Print Screen is the menu, and Scroll Lock the debugger. Ctrl-Escape restarts it. Ctrl-F12 is turbo.
+Ctrl-F11 is the menu, and Scroll Lock the debugger. Ctrl-Escape restarts it. Ctrl-F12 is turbo.
 
 At the start of a line each key is a word :
   Q PLOT   W UNPLOT E REM    R RUN    T RAND   Y RETURN U IF     I INPUT  O POKE   P PRINT

@@ -64,8 +64,10 @@ jobs:
         run: |
           mkdir -p out && cp build/zx81 LICENSE NOTICE documents/*.md out/
           cp -L ~/sdl/lib/libSDL3.so.0 out/
+          cp source/shared/scripts/control.py source/scripts/machine.py out/
           patchelf --set-rpath '$ORIGIN' out/zx81
           out/zx81 --help
+          python3 -B out/control.py -h >/dev/null
           tar czf zx81-linux.tar.gz --transform 's,^out,zx81,' out
       - uses: actions/upload-artifact@v7
         with: { name: zx81-linux, path: zx81-linux.tar.gz, if-no-files-found: error }
@@ -82,6 +84,7 @@ jobs:
         run: |
           make -C source/zx81 windows
           cp LICENSE NOTICE documents/*.md build/windows/
+          cp source/shared/scripts/control.py source/scripts/machine.py build/windows/
       - uses: actions/upload-artifact@v7
         with: { name: zx81-windows, path: build/windows, if-no-files-found: error }
 
@@ -95,7 +98,7 @@ jobs:
       - name: It runs, and says which ROM it wants (none may be put here)
         shell: bash
         run: |
-          cd zx81 && ./zx81.exe --help
+          cd zx81 && ./zx81.exe --help && python -X utf8 -B control.py -h >/dev/null
           mkdir card && (./zx81.exe -storage card -headless -speed 0 -frames 100 > said.txt 2>&1 || true)
           cat said.txt && grep "zx81b.rom" said.txt
 

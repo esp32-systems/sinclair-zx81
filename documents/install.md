@@ -24,6 +24,18 @@ You need the file `zx81-board.bin`. You copy it to the board over USB with a pro
 
 If you build it yourself, the file is `source/zx81/build/board/p4/firmware.factory.bin`.
 
+### Using the launcher
+
+The steps above put this emulator on the board by itself. The launcher is a separate program that keeps up to seven emulators on the board, with a menu to choose one. **If the board has the launcher, don't use esptool for `zx81-board.bin`, as it replaces the launcher.** Do this instead :
+
+1. If the board hasn't got the launcher yet, download `loader-board.bin` from https://github.com/esp32-systems/loader/releases/latest and put it on the board with esptool, at address 0. It replaces what is on the board now. The SD card isn't changed.
+2. Get to the launcher's menu : hold Shift while the board is switched on, or press Shift-Pause while an emulator runs.
+3. Hold Ctrl and press a number from 1 to 7, for the slot to use.
+4. Choose **Sinclair ZX81** in the list, and press Return. If it says GitHub, it is fetched from there, which needs a network cable in the board. Without one, first copy `zx81-board.bin` to the folder `/systems/binaries` on the SD card.
+5. Press the slot's number to run it. It then starts by itself whenever the board is switched on, until you run another.
+
+What this emulator needs on the SD card is the same either way. To update it, press Tab in the launcher's list : that fetches newer versions, and puts them in their slots. The launcher's own guide is at https://github.com/esp32-systems/loader/blob/main/documents/usage.md
+
 ### The SD card
 
 Put the board's SD card in your PC.
@@ -31,7 +43,7 @@ Put the board's SD card in your PC.
 1. Create the folder `/systems/roms/sinclair-zx81` on it, and copy the ROM into that.
 2. Create a folder called `sinclair-zx81`, and copy your programs (`.p`, `.p81`, `.81`, `.tzx`, `.wav`, `.csw`, or `.zip` files of them) into it.
 3. Put the card back in the board and restart it. The screen is white, with an inverse K at the bottom left.
-4. Press Print Screen, and choose "Start a program".
+4. Press Ctrl-F11, and choose "Start a program".
 
 ### If it doesn't work
 
@@ -54,7 +66,7 @@ There is nothing to install: the emulator runs from its own folder.
 1. Unpack the Windows download into a folder, such as `C:\zx81`. Keep `zx81.exe` and `SDL3.dll` together.
 2. Make a folder in it called `roms`, one in that called `sinclair-zx81`, and copy the ROM there.
 3. Double-click `zx81.exe`. A ZX81 starts.
-4. Copy your programs into the same folder as `zx81.exe`. Press Print Screen to open the menu, choose "Start a program", then choose one.
+4. Copy your programs into the same folder as `zx81.exe`. Press Ctrl-F11 to open the menu, choose "Start a program", then choose one.
 
 ## Installing it on Linux
 
