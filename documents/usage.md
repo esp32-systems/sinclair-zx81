@@ -14,6 +14,8 @@ It needs a C compiler, CMake and SDL3. `build/zx81 --help` lists the options.
 
 | | |
 | --- | --- |
+| `<file>` | Start this file, from anywhere on the PC. It can be before or after the options |
+| `-start <file>` | Start one that is on the storage |
 | `-load <file>` | A tape from the PC (`.p`, `.p81`, `.81`, `.tzx`, `.wav`, `.csw`), or a `.zip` with one in it. It is loaded and started |
 | `-tape <path>` | A tape on the storage. It isn't started |
 | `-rom <name>` | `3rd`, `2nd` or `1st`, the editions of BASIC, or `h4th` or `tree4th` |
