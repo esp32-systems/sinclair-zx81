@@ -4,8 +4,8 @@ They need `build/zx81` and a ROM of BASIC in `build/roms/sinclair-zx81`. Most wa
 
 | | Against | |
 | --- | --- | --- |
-| `make -C source/components/z80/test test` | Itself | 35840 instructions, by the Z80 with each access timed and without : the same time, registers, memory and ports. 1 second |
-| `make -C source/components/z80/test zex ZEX=<file> JOBS=4` | ZEXDOC or ZEXALL, which you need | 67 tests. 10 seconds |
+| `make -C source/shared/parts/z80-spectrum/test test` | Itself | 35840 instructions, by the Z80 with each access timed and without : the same time, registers, memory and ports. 1 second |
+| `make -C source/shared/parts/z80-spectrum/test zex ZEX=<file> JOBS=4` | ZEXDOC or ZEXALL, which you need | 67 tests. 10 seconds |
 | `python3 source/tests/tape/tape.py` | Worked out | Each kind of file, fast and with its waves, names, two programs on a tape, and SAVE. 30 checks, a minute |
 | `python3 source/tests/machine/machine.py [port]` | Worked out | BASIC with each ROM and memory, all the keys, joysticks, the ZonX's pitch, the printer, and that quick taps of the debugger's and the menu's keys work. 35 checks, a minute |
 | `python3 source/tests/picture/picture.py [port]` | The ROM's characters, MAME's frame, a magazine's times | Every dot of BASIC's picture, FAST and SLOW, how long a frame is, how fast a program is, turbo, WRX, and the character boards. 19 checks, a minute |

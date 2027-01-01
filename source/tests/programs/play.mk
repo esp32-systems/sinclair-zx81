@@ -11,8 +11,8 @@
 
 ROOT = $(abspath ../../..)
 C = $(ROOT)/source/components
-PARTS = $(wildcard $(C)/zx81/src/*.c) $(C)/z80/src/z80.c $(C)/archive/src/inflate.c $(ROOT)/source/zx81/input.c
-FLAGS = -Wall -Werror -DRUNTIME -DDEBUG -DROM_DIRECTORY='"$(ROOT)/build/roms/sinclair-zx81"' $(addprefix -I,$(wildcard $(C)/*/include)) -I$(C)/include \
+PARTS = $(wildcard $(C)/zx81/src/*.c) $(C)/../shared/parts/z80-spectrum/src/z80.c $(C)/../shared/systems/archive/src/inflate.c $(ROOT)/source/zx81/input.c
+FLAGS = -Wall -Werror -DRUNTIME -DDEBUG -DROM_DIRECTORY='"$(ROOT)/build/roms/sinclair-zx81"' $(addprefix -I,$(wildcard $(C)/*/include)) $(addprefix -I,$(wildcard $(C)/../shared/systems/*/include)) -I$(C)/../shared/parts/z80-spectrum/include -I$(C)/include \
 	-I$(ROOT)/source/zx81 -I$(ROOT)/source/runtime/include
 NEEDS = play.c play.mk $(PARTS) $(wildcard $(C)/*/include/*.h)
 
